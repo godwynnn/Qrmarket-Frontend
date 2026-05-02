@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BistroFresh Admin Console</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-fixed-variant": "#005236",
+                        "on-secondary-container": "#306d58",
+                        "surface-container-high": "#e2e8f8",
+                        "tertiary-container": "#99a69e",
+                        "on-tertiary-fixed": "#131e19",
+                        "surface-container-highest": "#dce2f3",
+                        "surface-container-low": "#f0f3ff",
+                        "on-error": "#ffffff",
+                        "on-surface": "#151c27",
+                        "on-secondary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "secondary-fixed": "#b0f0d6",
+                        "on-tertiary": "#ffffff",
+                        "on-secondary-fixed": "#002117",
+                        "surface": "#f9f9ff",
+                        "on-tertiary-fixed-variant": "#3e4943",
+                        "outline": "#6c7a71",
+                        "surface-variant": "#dce2f3",
+                        "inverse-primary": "#4edea3",
+                        "primary-fixed-dim": "#4edea3",
+                        "surface-bright": "#f9f9ff",
+                        "background": "#f9f9ff",
+                        "on-surface-variant": "#3c4a42",
+                        "secondary": "#2b6954",
+                        "inverse-surface": "#2a313d",
+                        "tertiary-fixed-dim": "#bdcac1",
+                        "surface-dim": "#d3daea",
+                        "outline-variant": "#bbcabf",
+                        "secondary-fixed-dim": "#95d3ba",
+                        "on-secondary-fixed-variant": "#0b513d",
+                        "on-primary-container": "#00422b",
+                        "error-container": "#ffdad6",
+                        "on-primary": "#ffffff",
+                        "on-background": "#151c27",
+                        "on-primary-fixed": "#002113",
+                        "on-error-container": "#93000a",
+                        "primary-container": "#10b981",
+                        "surface-tint": "#006c49",
+                        "surface-container": "#e7eefe",
+                        "primary": "#006c49",
+                        "primary-fixed": "#6ffbbe",
+                        "secondary-container": "#adedd3",
+                        "inverse-on-surface": "#ebf1ff",
+                        "on-tertiary-container": "#303c36",
+                        "tertiary-fixed": "#d9e6dd",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary": "#55615a"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "md": "24px",
+                        "xl": "80px",
+                        "gutter": "24px",
+                        "lg": "48px",
+                        "base": "8px",
+                        "xs": "4px",
+                        "container-max": "1280px",
+                        "sm": "12px"
+                    },
+                    "fontFamily": {
+                        "h2": ["Inter"],
+                        "caption": ["Inter"],
+                        "h1": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "h3": ["Inter"],
+                        "label-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "h2": ["36px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "caption": ["12px", {"lineHeight": "1.4", "fontWeight": "400"}],
+                        "h1": ["48px", {"lineHeight": "1.2", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-md": ["16px", {"lineHeight": "1.5", "fontWeight": "400"}],
+                        "body-lg": ["18px", {"lineHeight": "1.6", "fontWeight": "400"}],
+                        "h3": ["24px", {"lineHeight": "1.3", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                        "label-sm": ["14px", {"lineHeight": "1.4", "letterSpacing": "0.01em", "fontWeight": "500"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            background-color: #f9f9ff;
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-surface">
+<div class="flex min-h-screen">
+<!-- SideNavBar -->
+<aside class="hidden lg:flex flex-col p-4 space-y-2 h-screen w-64 border-r border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] sticky top-0">
+<div class="px-2 py-4 mb-6">
+<h1 class="text-xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight">BistroFresh</h1>
+<p class="text-[10px] uppercase tracking-widest text-zinc-400 font-bold">Admin Console</p>
+</div>
+<nav class="flex-1 space-y-1">
+<!-- Dashboard Active -->
+<a class="flex items-center gap-3 px-4 py-3 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400 rounded-lg font-['Inter'] text-sm font-medium transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+                    Dashboard
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900 rounded-lg font-['Inter'] text-sm font-medium transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant_menu">restaurant_menu</span>
+                    Products
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900 rounded-lg font-['Inter'] text-sm font-medium transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="qr_code_2">qr_code_2</span>
+                    QR Generator
+                </a>
+<a class="flex items-center gap-3 px-4 py-3 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900 rounded-lg font-['Inter'] text-sm font-medium transition-colors" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+                    Settings
+                </a>
+</nav>
+<div class="border-t border-zinc-100 dark:border-zinc-800 pt-4 px-2 flex items-center gap-3">
+<img alt="Admin Avatar" class="w-10 h-10 rounded-full object-cover" data-alt="professional portrait of a restaurant owner in a clean white chef shirt smiling in a modern bright kitchen" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC9_wS5mFgu12hyhueHgzaiEwL0_PlU_-gXLiDxrI1vS42PhY1Hb_Z2zvvXnNlYxlxSKRM1Hph7TRWfCEYCLRSbnm5_Na2LKfbFBim_WrEB-APFnvzIQt07jO_G3xDgODiY4C0m1F_58oWyW3AMCBGztIVCDEoDnMUoteOaKQOYHpDUsOQ57YTx2Rheh00alw3jxqswwLaY4mUSumuhG08stmJyy_Yx84oLsLAbRtdlbh82lMrbbxoxgTfdIsp1AFKXr__0oE6NCug"/>
+<div class="overflow-hidden">
+<p class="text-sm font-bold truncate">Admin Console</p>
+<p class="text-xs text-zinc-500 truncate">Restaurant Owner</p>
+</div>
+</div>
+</aside>
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopAppBar -->
+<header class="sticky top-0 z-40 flex items-center justify-between px-6 py-3 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md border-b border-zinc-100 dark:border-zinc-800 w-full">
+<div class="lg:hidden flex items-center gap-2">
+<span class="text-lg font-bold text-emerald-600 dark:text-emerald-400">BistroFresh</span>
+</div>
+<div class="flex-1 hidden md:flex max-w-xl mx-8">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400">search</span>
+<input class="w-full bg-zinc-50 dark:bg-zinc-900 border-none rounded-xl py-2 pl-10 text-sm focus:ring-2 focus:ring-emerald-500 transition-all" placeholder="Search menu items..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="flex items-center gap-2 px-4 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 active:opacity-70 transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]" data-icon="qr_code">qr_code</span>
+                        Generate QR Code
+                    </button>
+<div class="flex items-center gap-2">
+<button class="p-2 text-zinc-600 dark:text-zinc-400 hover:text-emerald-500 transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-zinc-600 dark:text-zinc-400 hover:text-emerald-500 transition-colors">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 p-6 md:p-md lg:p-lg space-y-md">
+<!-- Summary Section -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="bg-white p-6 rounded-xl border border-zinc-100 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] flex items-center justify-between">
+<div>
+<p class="text-zinc-500 text-caption font-medium uppercase tracking-wider">Total Products</p>
+<h2 class="font-h2 text-h2 text-on-surface">42</h2>
+</div>
+<div class="p-3 bg-emerald-50 rounded-lg">
+<span class="material-symbols-outlined text-emerald-600" data-icon="inventory_2">inventory_2</span>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-zinc-100 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] flex items-center justify-between">
+<div>
+<p class="text-zinc-500 text-caption font-medium uppercase tracking-wider">Active Menu</p>
+<h2 class="font-h2 text-h2 text-on-surface">Dinner</h2>
+</div>
+<div class="p-3 bg-primary-fixed-dim/20 rounded-lg">
+<span class="material-symbols-outlined text-primary" data-icon="menu_book">menu_book</span>
+</div>
+</div>
+<div class="bg-white p-6 rounded-xl border border-zinc-100 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] flex items-center justify-between">
+<div>
+<p class="text-zinc-500 text-caption font-medium uppercase tracking-wider">QR Scans</p>
+<h2 class="font-h2 text-h2 text-on-surface">1,284</h2>
+</div>
+<div class="p-3 bg-secondary-container/30 rounded-lg">
+<span class="material-symbols-outlined text-secondary" data-icon="insights">insights</span>
+</div>
+</div>
+</section>
+<!-- Products Grid -->
+<section>
+<div class="flex items-center justify-between mb-6">
+<div>
+<h3 class="font-h3 text-h3 text-on-surface">Product Catalog</h3>
+<p class="text-body-md text-zinc-500">Manage your menu items and availability</p>
+</div>
+<button class="px-6 py-3 bg-emerald-600 text-white rounded-xl font-label-sm text-label-sm hover:bg-emerald-700 transition-all flex items-center gap-2 shadow-lg shadow-emerald-600/20">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                            Add New Product
+                        </button>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+<!-- Product Card 1 -->
+<div class="bg-white rounded-xl border border-zinc-100 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] overflow-hidden group">
+<div class="relative h-40 overflow-hidden">
+<img alt="Avocado Toast" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="vibrant gourmet avocado toast with poached egg and microgreens on rustic bread, high-end food photography, bright soft lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvo8YfhCNdhgzTb96DTQOLNiFmHvDktTfBx0O3o0GBoQL8U0vJHdeH5pD2ecuzN0GwBlVlcXHActPlEogXJIxOD_K-cVD1WsWGcWX1Hyq8thdVsuJZdRE370jroQy1JRjP7LVOeaSqe_V2Tj-exqfpd8BxpRiydfuvy2Sb_47UlBNdG3bdVuhlIYF5pHaCx-omBK0rrYaHm5PTz5-EoUVF0aPN6VL_k3Up_n7fpRF4RX_VEEAuysYb23_0CSBcDiFZKoISDtbWOW4"/>
+<span class="absolute top-3 right-3 bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase">In Stock</span>
+</div>
+<div class="p-4 space-y-2">
+<h4 class="font-bold text-body-lg">Signature Avocado Toast</h4>
+<p class="text-zinc-500 text-caption">Sourdough, smashed avocado, chili flakes, poached egg.</p>
+<div class="flex items-center justify-between pt-2">
+<span class="text-emerald-700 font-bold">$14.50</span>
+<button class="p-2 text-zinc-400 hover:text-emerald-600 transition-colors">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product Card 2 -->
+<div class="bg-white rounded-xl border border-zinc-100 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] overflow-hidden group">
+<div class="relative h-40 overflow-hidden">
+<img alt="Margherita Pizza" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="authentic neapolitan margherita pizza with fresh basil and buffalo mozzarella, wood-fired oven crust, warm lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0hjofkyQlTCAFxroVi8EFuoRCwge6eTkuN1pXD1CYHPWz_1DMidqm0N1p2DEuu0LL4yTlqXvEYtDqVor4LLTsQdVzCwoieopTAgBntkh1m55tsJfEX3isrLdZ33vDEyAZSuKpx-VehRdSCAQmgbiGAdpt8bUhfXqjvX6kPpQxXh5A6gk_17KcjQgFwvQE-yCf3-wFOHPsRlkjYLfU7Rk9MEJFiGEYk5dhYM2kziUCe65QnaptM5XwZw1HA8fwkQjDo-7s8d9jzww"/>
+<span class="absolute top-3 right-3 bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-1 rounded-full uppercase">In Stock</span>
+</div>
+<div class="p-4 space-y-2">
+<h4 class="font-bold text-body-lg">Classic Margherita</h4>
+<p class="text-zinc-500 text-caption">San Marzano tomatoes, mozzarella, fresh basil, olive oil.</p>
+<div class="flex items-center justify-between pt-2">
+<span class="text-emerald-700 font-bold">$18.00</span>
+<button class="p-2 text-zinc-400 hover:text-emerald-600 transition-colors">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Product Card 3 -->
+<div class="bg-white rounded-xl border border-zinc-100 shadow-[0px_4px_20px_rgba(0,0,0,0.05)] overflow-hidden group">
+<div class="relative h-40 overflow-hidden">
+<img alt="Glazed Donuts" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" data-alt="close-up of artisan glazed donuts with colorful toppings, soft pastel color palette, clean minimalist studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7_5jyisO45EYOYj3Ea9kZymFB5Pi3mPmURumemQFv9uSLsWENYNXccPfQ91Tvrc0qORGdRRaGnkmJBsRo7jCrBZCsQ0BoaKnZ-qfftH3QwOwCDPWv-TiFtqydKwQaFmrPH5wdnJiHFFgM9S1r6fBZB-EV9GiN-Ntl1O3kcGUArhgY0J9E4ZrVHVv1mewBzsL4GlM_MtaME7p823Es4XmDYWDYDt0CZTdNMvGacJfQ0FKaEgFh0JSBIRgv1DwXaWIJGx3VM6nN4vA"/>
+<span class="absolute top-3 right-3 bg-error-container text-on-error-container text-[10px] font-bold px-2 py-1 rounded-full uppercase">Sold Out</span>
+</div>
+<div class="p-4 space-y-2">
+<h4 class="font-bold text-body-lg">Artisan Donut Box</h4>
+<p class="text-zinc-500 text-caption">Assorted seasonal flavors, small-batch baked daily.</p>
+<div class="flex items-center justify-between pt-2">
+<span class="text-emerald-700 font-bold">$22.00</span>
+<button class="p-2 text-zinc-400 hover:text-emerald-600 transition-colors">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Add New Placeholder -->
+<div class="border-2 border-dashed border-zinc-200 rounded-xl flex flex-col items-center justify-center p-6 bg-zinc-50/50 hover:bg-emerald-50/30 hover:border-emerald-300 transition-all cursor-pointer group">
+<div class="w-12 h-12 rounded-full bg-white shadow-sm flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-emerald-600" data-icon="add_circle">add_circle</span>
+</div>
+<p class="font-bold text-on-surface">New Product</p>
+<p class="text-caption text-zinc-500">Quickly add to menu</p>
+</div>
+</div>
+</section>
+<!-- Asymmetric Bento Section for Insights -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="md:col-span-2 bg-zinc-900 rounded-2xl p-8 text-white relative overflow-hidden group">
+<div class="relative z-10 space-y-4">
+<span class="px-3 py-1 bg-emerald-500 text-[10px] font-black uppercase rounded-full tracking-widest">Live Performance</span>
+<h3 class="text-h3 font-h3 leading-tight">Your menu is being viewed by<br/><span class="text-emerald-400">12 users right now.</span></h3>
+<p class="text-zinc-400 text-body-md max-w-sm">Traffic has increased by 15% compared to last Friday. Consider promoting your seasonal specials.</p>
+<button class="mt-4 px-6 py-2 bg-white text-zinc-900 rounded-lg font-bold text-sm hover:bg-zinc-100 transition-colors">View Analytics</button>
+</div>
+<!-- Decorative element -->
+<div class="absolute -right-10 -bottom-10 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl group-hover:bg-emerald-500/20 transition-all"></div>
+</div>
+<div class="bg-emerald-600 rounded-2xl p-8 text-white flex flex-col items-center justify-center text-center space-y-4">
+<div class="p-4 bg-white/20 rounded-2xl backdrop-blur-md">
+<span class="material-symbols-outlined text-[48px]" data-icon="qr_code_scanner" data-weight="fill">qr_code_scanner</span>
+</div>
+<h4 class="font-bold text-xl">Quick QR Download</h4>
+<p class="text-emerald-100 text-sm">Download your table QR codes for instant printing.</p>
+<button class="w-full py-3 bg-white text-emerald-700 rounded-xl font-bold text-sm shadow-xl">Download PDF</button>
+</div>
+</section>
+</main>
+</div>
+</div>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="lg:hidden fixed bottom-0 left-0 w-full z-50 flex justify-around items-center px-4 py-3 pb-safe bg-white dark:bg-zinc-950 border-t border-zinc-100 dark:border-zinc-800 shadow-[0px_-4px_20px_rgba(0,0,0,0.05)] rounded-t-2xl">
+<a class="flex flex-col items-center justify-center text-emerald-600 dark:text-emerald-400 scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="restaurant">restaurant</span>
+<span class="font-['Inter'] text-[10px] font-medium">Menu</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-500 scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+<span class="font-['Inter'] text-[10px] font-medium">Cart</span>
+</a>
+<a class="flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-500 scale-95 active:scale-100 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="font-['Inter'] text-[10px] font-medium">Profile</span>
+</a>
+</nav>
+</body></html>
