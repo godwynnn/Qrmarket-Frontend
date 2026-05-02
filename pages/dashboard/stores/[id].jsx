@@ -33,8 +33,8 @@ import {
   Check,
   Printer
 } from 'lucide-react';
-import Layout from '../../../components/Layout';
 import Link from 'next/link';
+
 import { QRCodeSVG } from 'qrcode.react';
 
 export default function StoreDetail() {

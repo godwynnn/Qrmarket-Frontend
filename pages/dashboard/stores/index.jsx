@@ -17,8 +17,8 @@ import {
   ChevronRight,
   Package
 } from 'lucide-react';
-import Layout from '../../../components/Layout';
 import Link from 'next/link';
+
 
 export default function StoresList() {
   const router = useRouter();

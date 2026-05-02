@@ -17,7 +17,8 @@ import {
   ShieldCheck,
   Plus
 } from 'lucide-react';
-import Layout from '../../../components/Layout';
+
+
 
 const CATEGORIES = ['Restaurant', 'Cafe', 'Bar', 'Bakery', 'Supermarket', 'Pharmacy', 'Other'];
 
@@ -72,14 +73,16 @@ export default function AddStore() {
     if (logo) submitData.append('logo', logo);
     if (coverImage) submitData.append('cover_image', coverImage);
 
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     try {
-      const response = await fetch('http://localhost:8000/api/stores/', {
+      const response = await fetch(`${API_URL}/api/stores/`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${accessToken}`
         },
         body: submitData
       });
+
 
       if (response.ok) {
         const data = await response.json();

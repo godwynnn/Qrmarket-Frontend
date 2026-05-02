@@ -17,11 +17,13 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
   return (
     <aside className={clsx(
-      "w-72 md:w-64 bg-white border-r border-[#e2e8f8] flex flex-col fixed inset-y-0 left-0 z-30 transform transition-transform duration-300 ease-in-out md:relative md:translate-x-0 md:flex md:shrink-0",
+      "w-72 md:w-64 bg-white border-r border-[#e2e8f8] flex flex-col fixed inset-y-0 left-0 z-30 transform transition-transform duration-300 ease-in-out md:sticky md:top-0 md:h-screen md:translate-x-0 md:flex md:shrink-0",
       isOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
     )}>
+
       <div className="h-16 flex items-center justify-between px-6 md:px-8 border-b border-[#e2e8f8]">
-        <h1 className="text-xl font-bold tracking-tight text-[#006c49]">QuickScan</h1>
+        <h1 className="text-xl font-bold tracking-tight text-[#006c49]">QRMarket</h1>
+
         <button 
           className="md:hidden p-2 text-[#99a69e] hover:text-[#151c27] transition-colors"
           onClick={() => setIsOpen(false)}

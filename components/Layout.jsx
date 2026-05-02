@@ -13,12 +13,14 @@ export default function Layout({ children }) {
   const { user, refreshToken } = useSelector((state) => state.auth);
 
   const handleLogout = async () => {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     try {
-      await fetch('http://localhost:8000/api/users/logout/', {
+      await fetch(`${API_URL}/api/users/logout/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh: refreshToken })
       });
+
     } catch (err) {
       console.error('Logout API failed:', err);
     } finally {
@@ -28,10 +30,11 @@ export default function Layout({ children }) {
   };
 
   return (
-    <div className="flex bg-[#f9f9ff] text-[#151c27] min-h-screen relative overflow-hidden md:overflow-auto">
+    <div className="flex bg-[#f9f9ff] text-[#151c27] min-h-screen relative">
       <Sidebar isOpen={isSidebarOpen} setIsOpen={setIsSidebarOpen} />
 
-      <div className="flex-1 flex flex-col min-w-0 h-screen md:h-auto overflow-auto md:overflow-visible">
+      <div className="flex-1 flex flex-col min-w-0">
+
         <header className="h-16 border-b border-[#e2e8f8] bg-white flex items-center justify-between px-4 md:px-8 sticky top-0 z-20 shrink-0">
           <div className="flex items-center">
             <button

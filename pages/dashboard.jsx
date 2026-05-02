@@ -3,15 +3,17 @@ import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
 import { Package, BookOpen, BarChart3, Plus, Edit2, QrCode, Store, ChevronRight } from 'lucide-react';
-import Layout from '../components/Layout';
 import Link from 'next/link';
+
 
 export default function Dashboard() {
   const router = useRouter();
   const { isAuthenticated, accessToken } = useSelector((state) => state.auth);
   const [isMounted, setIsMounted] = useState(false);
   const [stores, setStores] = useState([]);
+  const [stats, setStats] = useState({ total_products: 0, total_stores: 0, total_scans: 0 });
   const [isLoading, setIsLoading] = useState(true);
+
 
   useEffect(() => {
     setIsMounted(true);
@@ -19,12 +21,31 @@ export default function Dashboard() {
       router.push('/login');
     } else {
       fetchStores();
+      fetchStats();
     }
+
   }, [isAuthenticated, router]);
 
-  const fetchStores = async () => {
+  const fetchStats = async () => {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     try {
-      const response = await fetch('http://localhost:8000/api/stores/', {
+      const response = await fetch(`${API_URL}/api/stores/stats/`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setStats(data);
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  const fetchStores = async () => {
+
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    try {
+      const response = await fetch(`${API_URL}/api/stores/`, {
         headers: { 'Authorization': `Bearer ${accessToken}` }
       });
       if (response.ok) {
@@ -53,8 +74,9 @@ export default function Dashboard() {
           <div className="bg-white p-6 rounded-[24px] border border-zinc-100 shadow-sm flex items-center justify-between">
             <div>
               <p className="text-zinc-400 text-[10px] font-black uppercase tracking-[0.2em]">Total Products</p>
-              <h2 className="font-black text-4xl text-[#151c27] mt-1">42</h2>
+              <h2 className="font-black text-4xl text-[#151c27] mt-1">{stats.total_products}</h2>
             </div>
+
             <div className="w-12 h-12 bg-emerald-50 rounded-2xl flex items-center justify-center">
               <Package className="text-emerald-600" size={24} />
             </div>

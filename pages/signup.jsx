@@ -14,9 +14,16 @@ import {
   ShieldCheck,
   UserCheck
 } from 'lucide-react';
+import { useDispatch } from 'react-redux';
+import { setCredentials } from '../store/authSlice';
+import { useGoogleLogin } from '@react-oauth/google';
+
+
 
 export default function Signup() {
   const router = useRouter();
+  const dispatch = useDispatch();
+
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -40,8 +47,9 @@ export default function Signup() {
     const firstName = nameParts[0];
     const lastName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : '';
 
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     try {
-      const response = await fetch('http://localhost:8000/api/users/register/', {
+      const response = await fetch(`${API_URL}/api/users/register/`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -51,6 +59,7 @@ export default function Signup() {
           last_name: lastName
         })
       });
+
 
       const data = await response.json();
 
@@ -62,12 +71,46 @@ export default function Signup() {
           : (data.password ? `Password: ${data.password[0]}` : 'Failed to register.');
         setError(errorMsg);
       }
-    } catch (err) {
-      setError('An error occurred connecting to the server.');
     } finally {
       setIsLoading(false);
     }
   };
+
+  const handleGoogleLogin = useGoogleLogin({
+    onSuccess: async (tokenResponse) => {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      setIsLoading(true);
+      setError('');
+      try {
+        const response = await fetch(`${API_URL}/api/users/auth/social/google-oauth2/`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token: tokenResponse.access_token,
+          }),
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          dispatch(setCredentials({
+            access: data.tokens.access_token,
+            refresh: data.tokens.refresh_token,
+            user: data.user
+          }));
+          router.push('/dashboard');
+        } else {
+          setError('Google login failed at backend. Please try again.');
+        }
+      } catch (err) {
+        setError('Google login error. Please try again.');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    onError: () => setError('Google Login Failed'),
+  });
+
+
 
   return (
     <>
@@ -240,7 +283,35 @@ export default function Signup() {
                   {isLoading ? 'Creating Account...' : 'Create Account'}
                   <ArrowRight className="w-5 h-5" />
                 </button>
+
+
+                <div className="relative my-6">
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-outline-variant/30"></div>
+                  </div>
+                  <div className="relative flex justify-center text-[12px] uppercase tracking-widest font-bold">
+                    <span className="bg-[#fcfcfc] px-4 text-outline/40">Or continue with</span>
+                  </div>
+                </div>
+
+                <div className="flex justify-center">
+                <button
+                  type="button"
+                  onClick={handleGoogleLogin}
+                  className="w-full bg-white border border-outline-variant/30 text-on-surface font-bold py-3.5 rounded-xl flex items-center justify-center gap-3 hover:bg-surface-variant/10 transition-all active:scale-[0.98] shadow-sm"
+                >
+                  <svg className="w-5 h-5" viewBox="0 0 24 24">
+                    <path fill="#EA4335" d="M24 12.27c0-.85-.07-1.68-.21-2.48H12.27v4.69h6.58c-.28 1.53-1.14 2.82-2.44 3.7v3.07h3.95c2.31-2.13 3.64-5.26 3.64-8.98z" />
+                    <path fill="#34A853" d="M12.27 24c3.24 0 5.96-1.07 7.95-2.91l-3.95-3.07c-1.1.74-2.5 1.18-4 1.18-3.08 0-5.69-2.08-6.62-4.87H1.62v3.13C3.65 21.43 7.71 24 12.27 24z" />
+                    <path fill="#FBBC05" d="M5.65 14.33c-.24-.74-.38-1.53-.38-2.33s.14-1.59.38-2.33V6.54H1.62C.59 8.6 0 10.24 0 12s.59 3.4 1.62 5.46l4.03-3.13z" />
+                    <path fill="#4285F4" d="M12.27 4.75c1.76 0 3.35.61 4.6 1.8l3.45-3.45C18.23 1.14 15.5 0 12.27 0 7.71 0 3.65 2.57 1.62 6.54l4.03 3.13c.93-2.79 3.54-4.92 6.62-4.92z" />
+                  </svg>
+                  Continue with Google
+                </button>
+
+                </div>
               </form>
+
 
               {/* Footer */}
               <div className="mt-10 pt-8 border-t border-outline-variant/30 text-center">
