@@ -2,13 +2,13 @@ import React, { useState, useMemo } from 'react';
 import Head from 'next/head';
 import { useRouter } from 'next/router';
 import { useSelector } from 'react-redux';
-import { 
-  Store, 
-  MapPin, 
-  Phone, 
-  Globe, 
+import {
+  Store,
+  MapPin,
+  Phone,
+  Globe,
   Mail,
-  Image as ImageIcon, 
+  Image as ImageIcon,
   ArrowLeft,
   Loader2,
   CheckCircle2,
@@ -25,7 +25,7 @@ const CATEGORIES = ['Restaurant', 'Cafe', 'Bar', 'Bakery', 'Supermarket', 'Pharm
 export default function AddStore() {
   const router = useRouter();
   const { accessToken } = useSelector((state) => state.auth);
-  
+
   const [formData, setFormData] = useState({
     name: '',
     category: '',
@@ -101,14 +101,14 @@ export default function AddStore() {
   return (
     <>
       <Head>
-        <title>Launch Your Location | BistroFresh</title>
+        <title>Launch Your Location | Qr Market</title>
       </Head>
 
       <div className="max-w-[1400px] mx-auto space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-700 pb-20">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-6">
-            <button 
+            <button
               type="button"
               onClick={() => router.back()}
               className="w-12 h-12 flex items-center justify-center bg-white rounded-2xl shadow-sm border border-zinc-100 hover:shadow-md transition-all text-zinc-400 hover:text-emerald-600"
@@ -125,262 +125,262 @@ export default function AddStore() {
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-10">
           {/* Left Column: Form Details */}
           <div className="xl:col-span-8 space-y-8">
-            
+
             {/* Section: Basic Details */}
             <form className="bg-white rounded-[32px] border border-zinc-100 shadow-sm p-10 space-y-10">
-               {error && (
+              {error && (
                 <div className="p-4 bg-red-50 text-red-600 rounded-2xl text-sm font-semibold border border-red-100 italic">
                   {error}
                 </div>
-               )}
-               <div className="flex items-center gap-3">
-                 <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-                   <Store size={20} />
-                 </div>
-                 <h3 className="text-xl font-bold text-[#151c27]">Basic Store Details</h3>
-               </div>
+              )}
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+                  <Store size={20} />
+                </div>
+                <h3 className="text-xl font-bold text-[#151c27]">Basic Store Details</h3>
+              </div>
 
-               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                 <div className="space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Store Name *</label>
-                    <input 
-                      name="name" 
-                      required
-                      value={formData.name}
-                      onChange={handleChange}
-                      placeholder="e.g. BistroFresh Oasis"
-                      className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300" 
-                    />
-                 </div>
-                 <div className="space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Category</label>
-                    <select 
-                      name="category"
-                      value={formData.category}
-                      onChange={handleChange}
-                      className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27]"
-                    >
-                      <option value="">Select Category</option>
-                      {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
-                    </select>
-                 </div>
-                 <div className="space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Business Email</label>
-                    <div className="relative">
-                      <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-300" size={18} />
-                      <input 
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        placeholder="hello@bistrofresh.com"
-                        className="w-full pl-14 pr-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300" 
-                      />
-                    </div>
-                 </div>
-                 <div className="space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Phone Number</label>
-                    <div className="relative">
-                      <Phone className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-300" size={18} />
-                      <input 
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        placeholder="+234"
-                        className="w-full pl-14 pr-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300" 
-                      />
-                    </div>
-                 </div>
-               </div>
-               <div className="space-y-2">
-                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Story & Atmosphere</label>
-                  <textarea 
-                    name="description"
-                    value={formData.description}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div className="space-y-2">
+                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Store Name *</label>
+                  <input
+                    name="name"
+                    required
+                    value={formData.name}
                     onChange={handleChange}
-                    rows="4"
-                    className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300 resize-none shadow-inner"
-                    placeholder="Tell us about your theme, cuisine and specialities..."
+                    placeholder="e.g. Qr Market Oasis"
+                    className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300"
                   />
-               </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Category</label>
+                  <select
+                    name="category"
+                    value={formData.category}
+                    onChange={handleChange}
+                    className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27]"
+                  >
+                    <option value="">Select Category</option>
+                    {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Business Email</label>
+                  <div className="relative">
+                    <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-300" size={18} />
+                    <input
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      placeholder="hello@Qr Market.com"
+                      className="w-full pl-14 pr-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300"
+                    />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Phone Number</label>
+                  <div className="relative">
+                    <Phone className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-300" size={18} />
+                    <input
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleChange}
+                      placeholder="+234"
+                      className="w-full pl-14 pr-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300"
+                    />
+                  </div>
+                </div>
+              </div>
+              <div className="space-y-2">
+                <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Story & Atmosphere</label>
+                <textarea
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  rows="4"
+                  className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300 resize-none shadow-inner"
+                  placeholder="Tell us about your theme, cuisine and specialities..."
+                />
+              </div>
             </form>
 
             {/* Section: Location Details */}
             <div className="bg-white rounded-[32px] border border-zinc-100 shadow-sm p-10 space-y-10">
-               <div className="flex items-center justify-between">
-                 <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
-                     <MapPin size={20} />
-                   </div>
-                   <h3 className="text-xl font-bold text-[#151c27]">Physical Location</h3>
-                 </div>
-                 {(formData.address && formData.city_region) && (
-                   <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 animate-in zoom-in duration-300">
-                     <ShieldCheck size={14} />
-                     Location Verified
-                   </div>
-                 )}
-               </div>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+                    <MapPin size={20} />
+                  </div>
+                  <h3 className="text-xl font-bold text-[#151c27]">Physical Location</h3>
+                </div>
+                {(formData.address && formData.city_region) && (
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 animate-in zoom-in duration-300">
+                    <ShieldCheck size={14} />
+                    Location Verified
+                  </div>
+                )}
+              </div>
 
-               <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                 <div className="space-y-8">
-                    <div className="space-y-2">
-                      <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Street Address</label>
-                      <input 
-                        name="address"
-                        value={formData.address}
-                        onChange={handleChange}
-                        placeholder="Search for your location..."
-                        className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300 shadow-inner" 
-                      />
-                    </div>
-                    <div className="space-y-2">
-                       <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">City / State</label>
-                       <input 
-                        name="city_region"
-                        value={formData.city_region}
-                        onChange={handleChange}
-                        placeholder="e.g. Lagos, Nigeria"
-                        className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300" 
-                      />
-                    </div>
-                 </div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                <div className="space-y-8">
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Street Address</label>
+                    <input
+                      name="address"
+                      value={formData.address}
+                      onChange={handleChange}
+                      placeholder="Search for your location..."
+                      className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300 shadow-inner"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">City / State</label>
+                    <input
+                      name="city_region"
+                      value={formData.city_region}
+                      onChange={handleChange}
+                      placeholder="e.g. Lagos, Nigeria"
+                      className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300"
+                    />
+                  </div>
+                </div>
 
-                 {/* Map Illustration Placeholder */}
-                 <div className="relative h-full min-h-[220px] bg-[#f8fafc] rounded-3xl border border-zinc-100 overflow-hidden group">
-                   <div className="absolute inset-0 opacity-10 pointer-events-none">
-                     <svg width="100%" height="100%">
-                       <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-                         <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#64748b" strokeWidth="0.5"/>
-                       </pattern>
-                       <rect width="100%" height="100%" fill="url(#grid)" />
-                     </svg>
-                   </div>
-                   <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-16 h-16 rounded-full bg-blue-500/10 flex items-center justify-center animate-ping absolute"></div>
-                      <MapIcon className="text-blue-600/30 w-12 h-12" />
-                      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-blue-600 rounded-full border-4 border-white shadow-xl"></div>
-                   </div>
-                   <div className="absolute bottom-4 left-4 right-4 bg-white/80 backdrop-blur-md p-3 rounded-2xl border border-zinc-200/50 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
-                      <span className="text-[10px] font-bold text-zinc-500 text-center w-full">Integrated Map Verification Active</span>
-                   </div>
-                 </div>
-               </div>
+                {/* Map Illustration Placeholder */}
+                <div className="relative h-full min-h-[220px] bg-[#f8fafc] rounded-3xl border border-zinc-100 overflow-hidden group">
+                  <div className="absolute inset-0 opacity-10 pointer-events-none">
+                    <svg width="100%" height="100%">
+                      <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                        <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#64748b" strokeWidth="0.5" />
+                      </pattern>
+                      <rect width="100%" height="100%" fill="url(#grid)" />
+                    </svg>
+                  </div>
+                  <div className="absolute inset-0 flex items-center justify-center">
+                    <div className="w-16 h-16 rounded-full bg-blue-500/10 flex items-center justify-center animate-ping absolute"></div>
+                    <MapIcon className="text-blue-600/30 w-12 h-12" />
+                    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4 h-4 bg-blue-600 rounded-full border-4 border-white shadow-xl"></div>
+                  </div>
+                  <div className="absolute bottom-4 left-4 right-4 bg-white/80 backdrop-blur-md p-3 rounded-2xl border border-zinc-200/50 flex items-center justify-between opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="text-[10px] font-bold text-zinc-500 text-center w-full">Integrated Map Verification Active</span>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
 
           {/* Right Column: Branding & Status */}
           <div className="xl:col-span-4 space-y-8">
-             
-             {/* Card: Brand Identity */}
-             <div className="bg-white rounded-[32px] border border-zinc-100 shadow-sm p-10 space-y-8">
-                <div className="flex items-center gap-3">
-                   <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
-                     <ImageIcon size={20} />
-                   </div>
-                   <h3 className="text-xl font-bold text-[#151c27]">Visual Identity</h3>
+
+            {/* Card: Brand Identity */}
+            <div className="bg-white rounded-[32px] border border-zinc-100 shadow-sm p-10 space-y-8">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
+                  <ImageIcon size={20} />
                 </div>
+                <h3 className="text-xl font-bold text-[#151c27]">Visual Identity</h3>
+              </div>
 
-                <div className="space-y-6">
-                   <div className="space-y-3">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-1">Store Logo (512x512)</label>
-                      <div className="relative group w-32 h-32">
-                         <div className="w-full h-full rounded-3xl bg-zinc-50 border-2 border-dashed border-zinc-200 flex items-center justify-center overflow-hidden transition-all group-hover:border-emerald-400 group-hover:bg-emerald-50/20">
-                           {logo ? (
-                             <img src={URL.createObjectURL(logo)} className="w-full h-full object-cover" alt="Logo preview" />
-                           ) : (
-                             <div className="text-zinc-300 flex flex-col items-center">
-                               <Plus size={32} />
-                               <span className="text-[9px] font-bold">Upload</span>
-                             </div>
-                           )}
-                         </div>
-                         <input 
-                          type="file" 
-                          onChange={(e) => handleFileChange(e, 'logo')} 
-                          className="absolute inset-0 opacity-0 cursor-pointer" 
-                          accept="image/*"
-                         />
-                      </div>
-                   </div>
-
-                   <div className="space-y-3">
-                      <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-1">Cover Header (16:9)</label>
-                      <div className="relative group w-full h-40">
-                         <div className="w-full h-full rounded-3xl bg-zinc-50 border-2 border-dashed border-zinc-200 flex items-center justify-center overflow-hidden transition-all group-hover:border-emerald-400 group-hover:bg-emerald-50/20">
-                           {coverImage ? (
-                             <img src={URL.createObjectURL(coverImage)} className="w-full h-full object-cover" alt="Cover preview" />
-                           ) : (
-                             <div className="text-center space-y-1">
-                               <Plus className="text-zinc-300 mx-auto" size={32} />
-                               <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest px-4">Drag Your Banner Here</p>
-                             </div>
-                           )}
-                         </div>
-                         <input 
-                          type="file" 
-                          onChange={(e) => handleFileChange(e, 'cover_image')} 
-                          className="absolute inset-0 opacity-0 cursor-pointer" 
-                          accept="image/*"
-                         />
-                      </div>
-                   </div>
-                </div>
-             </div>
-
-             {/* Registration Progress Widget */}
-             <div className="bg-[#151c27] rounded-[40px] p-10 text-white space-y-10 shadow-[0px_20px_50px_rgba(5,150,105,0.15)] relative overflow-hidden group sticky top-28">
-                <div className="relative z-10 space-y-8">
-                  <div className="space-y-3">
-                    <div className="flex justify-between text-xs font-black uppercase tracking-[0.2em] text-emerald-400">
-                       <span>Readiness</span>
-                       <span>{completedCount} / {checklist.length}</span>
-                    </div>
-                    <div className="h-4 bg-white/5 rounded-full overflow-hidden p-1 border border-white/5 flex items-center">
-                       <div 
-                        className="h-full bg-emerald-500 rounded-full transition-all duration-1000 ease-out" 
-                        style={{ width: `${(completedCount / checklist.length) * 100}%` }}
-                       ></div>
-                    </div>
-                  </div>
-
-                  <div className="space-y-5">
-                    {checklist.map((item, i) => (
-                      <div key={i} className={`flex items-center gap-4 transition-all duration-500 ${item.completed ? 'opacity-100' : 'opacity-30'}`}>
-                        <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${item.completed ? 'bg-emerald-500 shadow-lg shadow-emerald-500/20' : 'bg-white/10'}`}>
-                           {item.completed ? <CheckCircle2 size={14} className="text-white" /> : <Circle size={14} className="text-white/40" />}
-                        </div>
-                        <span className="text-sm font-bold tracking-tight">{item.label}</span>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="space-y-4 pt-4 border-t border-white/5">
-                    <button 
-                      onClick={handleSubmit}
-                      disabled={isLoading || completedCount < 3}
-                      className="w-full py-5 bg-emerald-600 text-white rounded-[24px] font-black uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-emerald-500 transition-all shadow-xl shadow-emerald-600/20 active:scale-95 disabled:opacity-30 disabled:bg-white/5 disabled:cursor-not-allowed group overflow-hidden relative"
-                    >
-                      {isLoading ? (
-                        <>
-                          <Loader2 className="animate-spin w-5 h-5" />
-                          Indexing...
-                        </>
+              <div className="space-y-6">
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-1">Store Logo (512x512)</label>
+                  <div className="relative group w-32 h-32">
+                    <div className="w-full h-full rounded-3xl bg-zinc-50 border-2 border-dashed border-zinc-200 flex items-center justify-center overflow-hidden transition-all group-hover:border-emerald-400 group-hover:bg-emerald-50/20">
+                      {logo ? (
+                        <img src={URL.createObjectURL(logo)} className="w-full h-full object-cover" alt="Logo preview" />
                       ) : (
-                        <>
-                           Create Store
-                           <ArrowLeft className="rotate-180 group-hover:translate-x-2 transition-transform" size={18} />
-                        </>
+                        <div className="text-zinc-300 flex flex-col items-center">
+                          <Plus size={32} />
+                          <span className="text-[9px] font-bold">Upload</span>
+                        </div>
                       )}
-                    </button>
-                    <p className="text-[10px] text-zinc-500 text-center font-bold uppercase tracking-widest italic">
-                      Verify all fields before creating
-                    </p>
+                    </div>
+                    <input
+                      type="file"
+                      onChange={(e) => handleFileChange(e, 'logo')}
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                      accept="image/*"
+                    />
                   </div>
                 </div>
 
-                {/* Decorative glow */}
-                <div className="absolute -right-20 -bottom-20 w-72 h-72 bg-emerald-400/10 rounded-full blur-[80px] group-hover:bg-emerald-400/20 transition-all duration-700"></div>
-             </div>
+                <div className="space-y-3">
+                  <label className="text-[10px] font-black uppercase tracking-widest text-zinc-400 ml-1">Cover Header (16:9)</label>
+                  <div className="relative group w-full h-40">
+                    <div className="w-full h-full rounded-3xl bg-zinc-50 border-2 border-dashed border-zinc-200 flex items-center justify-center overflow-hidden transition-all group-hover:border-emerald-400 group-hover:bg-emerald-50/20">
+                      {coverImage ? (
+                        <img src={URL.createObjectURL(coverImage)} className="w-full h-full object-cover" alt="Cover preview" />
+                      ) : (
+                        <div className="text-center space-y-1">
+                          <Plus className="text-zinc-300 mx-auto" size={32} />
+                          <p className="text-[10px] text-zinc-400 font-bold uppercase tracking-widest px-4">Drag Your Banner Here</p>
+                        </div>
+                      )}
+                    </div>
+                    <input
+                      type="file"
+                      onChange={(e) => handleFileChange(e, 'cover_image')}
+                      className="absolute inset-0 opacity-0 cursor-pointer"
+                      accept="image/*"
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Registration Progress Widget */}
+            <div className="bg-[#151c27] rounded-[40px] p-10 text-white space-y-10 shadow-[0px_20px_50px_rgba(5,150,105,0.15)] relative overflow-hidden group sticky top-28">
+              <div className="relative z-10 space-y-8">
+                <div className="space-y-3">
+                  <div className="flex justify-between text-xs font-black uppercase tracking-[0.2em] text-emerald-400">
+                    <span>Readiness</span>
+                    <span>{completedCount} / {checklist.length}</span>
+                  </div>
+                  <div className="h-4 bg-white/5 rounded-full overflow-hidden p-1 border border-white/5 flex items-center">
+                    <div
+                      className="h-full bg-emerald-500 rounded-full transition-all duration-1000 ease-out"
+                      style={{ width: `${(completedCount / checklist.length) * 100}%` }}
+                    ></div>
+                  </div>
+                </div>
+
+                <div className="space-y-5">
+                  {checklist.map((item, i) => (
+                    <div key={i} className={`flex items-center gap-4 transition-all duration-500 ${item.completed ? 'opacity-100' : 'opacity-30'}`}>
+                      <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${item.completed ? 'bg-emerald-500 shadow-lg shadow-emerald-500/20' : 'bg-white/10'}`}>
+                        {item.completed ? <CheckCircle2 size={14} className="text-white" /> : <Circle size={14} className="text-white/40" />}
+                      </div>
+                      <span className="text-sm font-bold tracking-tight">{item.label}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="space-y-4 pt-4 border-t border-white/5">
+                  <button
+                    onClick={handleSubmit}
+                    disabled={isLoading || completedCount < 3}
+                    className="w-full py-5 bg-emerald-600 text-white rounded-[24px] font-black uppercase tracking-widest text-xs flex items-center justify-center gap-3 hover:bg-emerald-500 transition-all shadow-xl shadow-emerald-600/20 active:scale-95 disabled:opacity-30 disabled:bg-white/5 disabled:cursor-not-allowed group overflow-hidden relative"
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="animate-spin w-5 h-5" />
+                        Indexing...
+                      </>
+                    ) : (
+                      <>
+                        Create Store
+                        <ArrowLeft className="rotate-180 group-hover:translate-x-2 transition-transform" size={18} />
+                      </>
+                    )}
+                  </button>
+                  <p className="text-[10px] text-zinc-500 text-center font-bold uppercase tracking-widest italic">
+                    Verify all fields before creating
+                  </p>
+                </div>
+              </div>
+
+              {/* Decorative glow */}
+              <div className="absolute -right-20 -bottom-20 w-72 h-72 bg-emerald-400/10 rounded-full blur-[80px] group-hover:bg-emerald-400/20 transition-all duration-700"></div>
+            </div>
           </div>
         </div>
       </div>

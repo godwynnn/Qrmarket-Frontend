@@ -52,7 +52,7 @@ export default function StoresList() {
   return (
     <>
       <Head>
-        <title>Store Locations | BistroFresh</title>
+        <title>Store Locations | Qr Market</title>
       </Head>
 
       <div className="space-y-10 animate-in fade-in duration-700">

@@ -55,9 +55,9 @@ export default function Layout({ children }) {
               <Bell size={20} />
               <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
             </button>
-            
+
             {/* User Profile Dropdown */}
-            <div 
+            <div
               className="relative group"
               onMouseEnter={() => setIsUserMenuOpen(true)}
               onMouseLeave={() => setIsUserMenuOpen(false)}
@@ -75,27 +75,27 @@ export default function Layout({ children }) {
 
               {/* Dropdown Menu */}
               <div className={`absolute right-0 mt-2 w-56 bg-white rounded-3xl border border-zinc-100 shadow-2xl overflow-hidden transition-all duration-300 origin-top-right z-50 ${isUserMenuOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 -translate-y-2 pointer-events-none'}`}>
-                 <div className="p-4 border-b border-zinc-50 bg-zinc-50/50">
-                    <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-1">Signed in as</p>
-                    <p className="text-sm font-bold text-[#151c27] truncate">{user?.email || 'owner@bistrofresh.com'}</p>
-                 </div>
-                 <div className="p-2">
-                    <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-zinc-600 hover:bg-emerald-50 hover:text-emerald-700 rounded-2xl transition-all group/item">
-                       <div className="p-2 bg-zinc-100 rounded-lg group-hover/item:bg-emerald-100 transition-colors">
-                          <UserIcon size={16} />
-                       </div>
-                       Profile Settings
-                    </button>
-                    <button 
-                      onClick={handleLogout}
-                      className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-50 rounded-2xl transition-all group/item"
-                    >
-                       <div className="p-2 bg-red-50 rounded-lg group-hover/item:bg-red-100 transition-colors">
-                          <LogOut size={16} />
-                       </div>
-                       Log Out
-                    </button>
-                 </div>
+                <div className="p-4 border-b border-zinc-50 bg-zinc-50/50">
+                  <p className="text-xs font-black text-zinc-400 uppercase tracking-[0.2em] mb-1">Signed in as</p>
+                  <p className="text-sm font-bold text-[#151c27] truncate">{user?.email || 'owner@Qr Market.com'}</p>
+                </div>
+                <div className="p-2">
+                  <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-zinc-600 hover:bg-emerald-50 hover:text-emerald-700 rounded-2xl transition-all group/item">
+                    <div className="p-2 bg-zinc-100 rounded-lg group-hover/item:bg-emerald-100 transition-colors">
+                      <UserIcon size={16} />
+                    </div>
+                    Profile Settings
+                  </button>
+                  <button
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-3 px-4 py-3 text-sm font-bold text-red-500 hover:bg-red-50 rounded-2xl transition-all group/item"
+                  >
+                    <div className="p-2 bg-red-50 rounded-lg group-hover/item:bg-red-100 transition-colors">
+                      <LogOut size={16} />
+                    </div>
+                    Log Out
+                  </button>
+                </div>
               </div>
             </div>
           </div>

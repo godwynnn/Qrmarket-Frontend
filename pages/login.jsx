@@ -93,7 +93,7 @@ export default function Login() {
   return (
     <>
       <Head>
-        <title>Login | BistroFresh</title>
+        <title>Login | Qr Market</title>
       </Head>
       <div className="bg-surface-bright text-on-background min-h-screen flex overflow-hidden">
         {/* Left Side: QR Scan Hero Visual */}
@@ -127,7 +127,7 @@ export default function Login() {
               <p className="text-white font-h2 text-[32px] leading-[1.1] mb-6 tracking-tight">Precision scanning for the modern dining experience.</p>
               <div className="flex items-center gap-3">
                 <div className="w-12 h-[1px] bg-white/40"></div>
-                <span className="text-white/60 font-medium text-[13px] uppercase tracking-wider">BistroFresh Technology</span>
+                <span className="text-white/60 font-medium text-[13px] uppercase tracking-wider">Qr Market Technology</span>
               </div>
             </div>
           </div>
@@ -141,7 +141,7 @@ export default function Login() {
               <div className="flex items-center justify-center w-11 h-11 bg-primary rounded-xl shadow-lg">
                 <Utensils className="text-white w-6 h-6" />
               </div>
-              <span className="font-h3 text-[24px] text-on-surface tracking-tighter font-bold">BistroFresh</span>
+              <span className="font-h3 text-[24px] text-on-surface tracking-tighter font-bold">Qr Market</span>
             </header>
 
             {/* Title Section */}
