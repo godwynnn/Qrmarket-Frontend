@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Sidebar from './Sidebar';
 import { Bell, Search, UserCircle, Menu, LogOut, User as UserIcon, ChevronDown } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,9 +8,21 @@ import { useRouter } from 'next/router';
 export default function Layout({ children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
+  const userMenuRef = useRef(null);
   const dispatch = useDispatch();
+
   const router = useRouter();
   const { user, refreshToken } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setIsUserMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   const handleLogout = async () => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -58,11 +70,14 @@ export default function Layout({ children }) {
 
             {/* User Profile Dropdown */}
             <div
-              className="relative group"
-              onMouseEnter={() => setIsUserMenuOpen(true)}
-              onMouseLeave={() => setIsUserMenuOpen(false)}
+              className="relative"
+              ref={userMenuRef}
             >
-              <button className="flex items-center space-x-3 p-1.5 pr-3 hover:bg-zinc-50 rounded-2xl transition-all border border-transparent hover:border-zinc-100 group">
+              <button
+                onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
+                className="flex items-center space-x-3 p-1.5 pr-3 hover:bg-zinc-50 rounded-2xl transition-all border border-transparent hover:border-zinc-100 group"
+              >
+
                 <div className="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700 font-bold shadow-sm">
                   {user?.first_name?.[0] || <UserCircle size={24} />}
                 </div>
