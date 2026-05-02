@@ -18,7 +18,7 @@ import {
   ArrowLeft,
   Settings,
   Package,
-  Instagram,
+  Camera,
   MessageCircle,
   MoreVertical,
   Activity,
@@ -485,7 +485,7 @@ export default function StoreDetail() {
         <div className="pt-6 border-t border-zinc-50 flex items-center gap-3">
           {store.instagram && (
             <a href={store.instagram} target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-zinc-50 border border-zinc-100 rounded-2xl flex items-center justify-center text-zinc-400 hover:text-pink-500 hover:bg-pink-50 hover:border-pink-100 transition-all">
-              <Instagram size={20} />
+              <Camera size={20} />
             </a>
           )}
           {store.whatsapp && (
