@@ -104,31 +104,17 @@ export default function StoreDetail() {
 
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
-  const [mainDomain, setMainDomain] = useState('');
-  const [protocol, setProtocol] = useState('');
+  const [baseUrl, setBaseUrl] = useState('');
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      setProtocol(window.location.protocol);
-      const host = window.location.host;
-      const parts = host.split('.');
-      let domain = host;
-      if (host.includes('localhost') || host.includes('127.0.0.1')) {
-        if (parts.length > 1 && !parts[0].includes('localhost') && !parts[0].includes('127')) {
-          domain = parts.slice(1).join('.');
-        }
-      } else {
-        if (parts.length > 2) {
-          domain = parts.slice(1).join('.');
-        }
-      }
-      setMainDomain(domain);
+      setBaseUrl(window.location.origin);
     }
   }, []);
 
   const getStoreUrl = (storeData) => {
-    if (!storeData || !mainDomain) return '';
+    if (!storeData || !baseUrl) return '';
     const slug = storeData.slug || storeData.id;
-    return `${protocol}//${slug}.${mainDomain}`;
+    return `${baseUrl}/s/${slug}`;
   };
 
   const downloadStorePDF = async () => {
@@ -417,7 +403,7 @@ export default function StoreDetail() {
                 onClick={() => setIsQrModalOpen(true)}
                 className="p-3 bg-white rounded-2xl flex items-center justify-center border border-zinc-100 group/qr cursor-pointer relative overflow-hidden transition-all hover:border-emerald-200 hover:shadow-md"
               >
-                {mainDomain ? (
+                {baseUrl ? (
                   <QRCodeSVG
                     id="qr-card-svg"
                     value={getStoreUrl(store)}
