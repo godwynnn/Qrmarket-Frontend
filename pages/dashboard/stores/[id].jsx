@@ -113,7 +113,7 @@ export default function StoreDetail() {
 
   const getStoreUrl = (storeData) => {
     if (!storeData || !baseUrl) return '';
-    const slug = storeData.slug || storeData.id;
+    const slug = storeData?.id || storeData.slug;
     return `${baseUrl}/s/${slug}`;
   };
 
