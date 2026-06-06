@@ -104,15 +104,37 @@ export default function StoreDetail() {
 
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
-  const [baseUrl, setBaseUrl] = useState('');
+  const [mainDomain, setMainDomain] = useState('');
+  const [protocol, setProtocol] = useState('');
   useEffect(() => {
-    setBaseUrl(window.location.origin);
+    if (typeof window !== 'undefined') {
+      setProtocol(window.location.protocol);
+      const host = window.location.host;
+      const parts = host.split('.');
+      let domain = host;
+      if (host.includes('localhost') || host.includes('127.0.0.1')) {
+        if (parts.length > 1 && !parts[0].includes('localhost') && !parts[0].includes('127')) {
+          domain = parts.slice(1).join('.');
+        }
+      } else {
+        if (parts.length > 2) {
+          domain = parts.slice(1).join('.');
+        }
+      }
+      setMainDomain(domain);
+    }
   }, []);
+
+  const getStoreUrl = (storeData) => {
+    if (!storeData || !mainDomain) return '';
+    const slug = storeData.slug || storeData.id;
+    return `${protocol}//${slug}.${mainDomain}`;
+  };
 
   const downloadStorePDF = async () => {
     const { jsPDF } = await import('jspdf');
     const { QRCodeCanvas } = await import('qrcode.react');
-    const storeUrl = `${baseUrl}/s/${store.id || store.slug}`;
+    const storeUrl = getStoreUrl(store);
 
     // Create a temporary container for QRCodeCanvas
     const div = document.createElement('div');
@@ -229,7 +251,7 @@ export default function StoreDetail() {
   };
 
   const copyStoreLink = () => {
-    const link = `${baseUrl}/s/${store.slug || store.id}`;
+    const link = getStoreUrl(store);
     navigator.clipboard.writeText(link);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -271,7 +293,7 @@ export default function StoreDetail() {
         isOpen={isQrModalOpen}
         onClose={() => setIsQrModalOpen(false)}
         store={store}
-        baseUrl={baseUrl}
+        storeUrl={getStoreUrl(store)}
         onPrint={downloadStorePDF}
       />
 
@@ -395,10 +417,10 @@ export default function StoreDetail() {
                 onClick={() => setIsQrModalOpen(true)}
                 className="p-3 bg-white rounded-2xl flex items-center justify-center border border-zinc-100 group/qr cursor-pointer relative overflow-hidden transition-all hover:border-emerald-200 hover:shadow-md"
               >
-                {baseUrl ? (
+                {mainDomain ? (
                   <QRCodeSVG
                     id="qr-card-svg"
-                    value={`${baseUrl}/s/${store?.id || store?.slug}`}
+                    value={getStoreUrl(store)}
                     size={80}
                     level="H"
                     includeMargin={false}
@@ -416,7 +438,7 @@ export default function StoreDetail() {
                   <p className="text-[8px] font-black text-zinc-400 uppercase tracking-widest ml-1 mb-1">Store URL</p>
                   <div className="flex items-center gap-1.5 p-1.5 bg-zinc-50 border border-zinc-100 rounded-xl group/link">
                     <p className="text-[10px] font-bold text-[#151c27] truncate flex-grow pl-2">
-                      {baseUrl}/s/{store?.id || store?.slug}
+                      {getStoreUrl(store)}
                     </p>
                     <button
                       onClick={copyStoreLink}
@@ -429,7 +451,7 @@ export default function StoreDetail() {
 
                 <div className="grid grid-cols-5 gap-2">
                   <a
-                    href={`/s/${store.id || store.slug}`}
+                    href={getStoreUrl(store)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="col-span-4 flex items-center justify-center gap-2 py-2.5 bg-[#151c27] text-white rounded-xl text-[10px] font-black uppercase tracking-widest hover:bg-zinc-800 transition-all shadow-lg active:scale-95"
@@ -786,11 +808,9 @@ export default function StoreDetail() {
   );
 };
 
-const QRModal = ({ isOpen, onClose, store, baseUrl, onPrint }) => {
+const QRModal = ({ isOpen, onClose, store, storeUrl, onPrint }) => {
   const [modalCopied, setModalCopied] = useState(false);
   if (!isOpen) return null;
-
-  const storeUrl = store ? `${baseUrl}/s/${store.id || store.slug}` : '';
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(storeUrl);

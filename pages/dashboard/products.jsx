@@ -52,6 +52,8 @@ export default function Products() {
     }
   };
 
+  console.log(products)
+
   const filteredProducts = products.filter(p =>
     p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
     p.store_name?.toLowerCase().includes(searchQuery.toLowerCase())

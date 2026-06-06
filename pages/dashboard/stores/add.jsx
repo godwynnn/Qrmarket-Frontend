@@ -89,7 +89,11 @@ export default function AddStore() {
         router.push(`/dashboard/stores/${data.id}`);
       } else {
         const data = await response.json();
-        setError(data.detail || 'Failed to create store. Please check your inputs.');
+        if (data.name && Array.isArray(data.name)) {
+          setError(data.name[0]);
+        } else {
+          setError(data.detail || 'Failed to create store. Please check your inputs.');
+        }
       }
     } catch (err) {
       setError('An error occurred. Please try again.');
