@@ -36,7 +36,7 @@ export default function AddStore() {
     email: '',
     instagram: '',
     whatsapp: '',
-    currency: 'USD',
+    currency: 'NGN',
     order_mode: 'Web Order'
   });
   const [logo, setLogo] = useState(null);

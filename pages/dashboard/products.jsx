@@ -143,7 +143,7 @@ export default function Products() {
                   <div className="flex items-center justify-between mt-4">
                     <div className="flex flex-col">
                       <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest">Price</span>
-                      <span className="text-lg font-black text-[#151c27]">{product.currency || '$'}{parseFloat(product.price).toFixed(2)}</span>
+                      <span className="text-lg font-black text-[#151c27]">{!product.currency || product.currency === 'NGN' || product.currency === 'USD' ? '₦' : product.currency}{parseFloat(product.price).toFixed(2)}</span>
                     </div>
                     <div className="flex gap-2">
                       <button className="w-10 h-10 bg-zinc-50 rounded-xl flex items-center justify-center text-zinc-400 hover:text-emerald-600 hover:bg-emerald-50 transition-all border border-zinc-100 hover:border-emerald-100">

@@ -31,7 +31,8 @@ import {
   CloudUpload,
   Copy,
   Check,
-  Printer
+  Printer,
+  Trash2
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -44,12 +45,6 @@ export default function StoreDetail() {
   const [store, setStore] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
-
-  useEffect(() => {
-    if (id && accessToken) {
-      fetchStore();
-    }
-  }, [id, accessToken]);
 
   const fetchStore = async () => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -69,6 +64,77 @@ export default function StoreDetail() {
       setIsLoading(false);
     }
   };
+
+  const fetchOrders = async () => {
+    setIsLoadingOrders(true);
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    try {
+      const response = await fetch(`${API_URL}/api/orders/?store_id=${id}`, {
+        headers: { 'Authorization': `Bearer ${accessToken}` }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        setOrders(data);
+      }
+    } catch (err) {
+      console.error('Failed to fetch orders:', err);
+    } finally {
+      setIsLoadingOrders(false);
+    }
+  };
+
+  const handleUpdateGroupStatus = async (group, newStatus) => {
+    const updatePromises = group.items.map(item => {
+      const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+      return fetch(`${API_URL}/api/orders/${item.id}/`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ status: newStatus })
+      });
+    });
+
+    try {
+      await Promise.all(updatePromises);
+      fetchOrders();
+    } catch (err) {
+      console.error('Failed to update group status:', err);
+    }
+  };
+
+  const getGroupedOrders = () => {
+    const groups = {};
+    orders.forEach(order => {
+      const gId = order.order_group_id;
+      if (!groups[gId]) {
+        groups[gId] = {
+          order_group_id: gId,
+          customer_name: order.customer_name,
+          table_number: order.table_number,
+          notes: order.notes,
+          status: order.status,
+          created_at: order.created_at,
+          items: []
+        };
+      }
+      groups[gId].items.push(order);
+    });
+    return Object.values(groups).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+  };
+
+  useEffect(() => {
+    if (id && accessToken) {
+      fetchStore();
+    }
+  }, [id, accessToken]);
+
+  useEffect(() => {
+    if (id && accessToken && activeTab === 'orders') {
+      fetchOrders();
+    }
+  }, [id, accessToken, activeTab]);
 
   const handleTogglePublish = async () => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -101,6 +167,29 @@ export default function StoreDetail() {
     image: null,
     imagePreview: null
   });
+  const [isManageExtrasOpen, setIsManageExtrasOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [draftExtras, setDraftExtras] = useState([]);
+  const [newExtraName, setNewExtraName] = useState('');
+  const [newExtraPrice, setNewExtraPrice] = useState('');
+  const [newExtraQuantity, setNewExtraQuantity] = useState('10');
+  const [isEditProductModalOpen, setIsEditProductModalOpen] = useState(false);
+  const [isSubmittingEditProduct, setIsSubmittingEditProduct] = useState(false);
+  const [editProductForm, setEditProductForm] = useState({
+    name: '',
+    price: '',
+    category: 'General',
+    description: '',
+    is_available: true,
+    image: null,
+    imagePreview: null
+  });
+  const [editProductExtras, setEditProductExtras] = useState([]);
+  const [editNewExtraName, setEditNewExtraName] = useState('');
+  const [editNewExtraPrice, setEditNewExtraPrice] = useState('');
+  const [editNewExtraQuantity, setEditNewExtraQuantity] = useState('10');
+  const [orders, setOrders] = useState([]);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
 
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
 
@@ -214,10 +303,43 @@ export default function StoreDetail() {
       });
 
       if (res.ok) {
+        console.log('ok')
         const newProduct = await res.json();
+        let savedExtras = [];
+        if (draftExtras.length > 0) {
+          try {
+            const response = await fetch(`${API_URL}/api/stores/products/${newProduct.id}/extras/`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${accessToken}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(draftExtras.map(extra => ({
+                name: extra.name,
+                price: parseFloat(extra.price),
+                quantity: parseInt(extra.quantity) || 0,
+                is_available: true
+              })))
+            });
+            if (response.ok) {
+              savedExtras = await response.json();
+            } else {
+              const errBody = await response.text();
+              console.error('[DEBUG] Failed to save product extras. Status:', response.status, 'Body:', errBody);
+            }
+          } catch (extraErr) {
+            console.error('Error saving product extras:', extraErr);
+          }
+        }
+
+        const finalProduct = {
+          ...newProduct,
+          sub_items: savedExtras
+        };
+
         setStore({
           ...store,
-          products: [newProduct, ...(store.products || [])]
+          products: [finalProduct, ...(store.products || [])]
         });
         setIsAddProductModalOpen(false);
         setProductForm({
@@ -228,12 +350,138 @@ export default function StoreDetail() {
           image: null,
           imagePreview: null
         });
+        setDraftExtras([]);
+        setNewExtraName('');
+        setNewExtraPrice('');
       }
     } catch (err) {
       console.error('Error adding product:', err);
     } finally {
       setIsSubmittingProduct(false);
     }
+  };
+
+  const handleDeleteProduct = async (productId) => {
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    try {
+      const res = await fetch(`${API_URL}/api/stores/products/${productId}/`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        }
+      });
+      if (res.ok) {
+        setStore({
+          ...store,
+          products: store.products.filter(p => p.id !== productId)
+        });
+      }
+    } catch (err) {
+      console.error('Error deleting product:', err);
+    }
+  };
+
+  const handleEditProduct = async (e) => {
+    e.preventDefault();
+    if (!editProductForm.name || !editProductForm.price) return;
+
+    setIsSubmittingEditProduct(true);
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const formData = new FormData();
+    formData.append('name', editProductForm.name);
+    formData.append('price', editProductForm.price);
+    formData.append('category', editProductForm.category);
+    formData.append('description', editProductForm.description);
+    formData.append('is_available', editProductForm.is_available);
+    if (editProductForm.image) {
+      formData.append('image', editProductForm.image);
+    }
+
+    try {
+      const res = await fetch(`${API_URL}/api/stores/products/${selectedProduct.id}/`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+        },
+        body: formData
+      });
+
+      if (res.ok) {
+        const updatedProduct = await res.json();
+
+        let savedExtras = [];
+        try {
+          const response = await fetch(`${API_URL}/api/stores/products/${selectedProduct.id}/extras/`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${accessToken}`,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(editProductExtras.map(extra => ({
+              id: extra.id,
+              name: extra.name,
+              price: parseFloat(extra.price),
+              quantity: parseInt(extra.quantity) || 0,
+              is_available: extra.is_available ?? true
+            })))
+          });
+          if (response.ok) {
+            savedExtras = await response.json();
+          } else {
+            const errBody = await response.text();
+            console.error('[DEBUG] Failed to update sub items. Status:', response.status, 'Body:', errBody);
+            savedExtras = editProductExtras;
+          }
+        } catch (extraErr) {
+          console.error('Error updating sub items:', extraErr);
+          savedExtras = editProductExtras;
+        }
+
+        const finalProduct = {
+          ...updatedProduct,
+          sub_items: savedExtras
+        };
+
+        setStore({
+          ...store,
+          products: store.products.map(p => p.id === finalProduct.id ? finalProduct : p)
+        });
+        setIsEditProductModalOpen(false);
+        setSelectedProduct(null);
+        setEditProductExtras([]);
+        setEditNewExtraName('');
+        setEditNewExtraPrice('');
+      }
+    } catch (err) {
+      console.error('Error updating product:', err);
+    } finally {
+      setIsSubmittingEditProduct(false);
+    }
+  };
+
+  const handleAddExtraInEdit = () => {
+    if (!editNewExtraName || !editNewExtraPrice) return;
+    const newExtra = {
+      id: `temp_${Date.now()}`,
+      name: editNewExtraName,
+      price: parseFloat(editNewExtraPrice),
+      quantity: parseInt(editNewExtraQuantity) || 0,
+      is_available: true
+    };
+    setEditProductExtras([...editProductExtras, newExtra]);
+    setEditNewExtraName('');
+    setEditNewExtraPrice('');
+    setEditNewExtraQuantity('10');
+  };
+
+  const handleDeleteExtraInEdit = (extra) => {
+    setEditProductExtras(editProductExtras.filter(item => item.id !== extra.id));
+  };
+
+  const handleToggleExtraAvailabilityInEdit = (item) => {
+    setEditProductExtras(editProductExtras.map(ex =>
+      ex.id === item.id ? { ...ex, is_available: !ex.is_available } : ex
+    ));
   };
 
   const copyStoreLink = () => {
@@ -282,6 +530,314 @@ export default function StoreDetail() {
         storeUrl={getStoreUrl(store)}
         onPrint={downloadStorePDF}
       />
+
+      {isManageExtrasOpen && selectedProduct && (
+        <ManageExtrasModal
+          isOpen={isManageExtrasOpen}
+          onClose={() => {
+            setIsManageExtrasOpen(false);
+            setSelectedProduct(null);
+          }}
+          product={selectedProduct}
+          storeCurrency={store.currency}
+          accessToken={accessToken}
+          onExtrasUpdated={(updatedProduct) => {
+            setStore({
+              ...store,
+              products: store.products.map(p => p.id === updatedProduct.id ? updatedProduct : p)
+            });
+            setSelectedProduct(updatedProduct);
+          }}
+        />
+      )}
+
+      {isEditProductModalOpen && selectedProduct && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#151c27]/40 backdrop-blur-md animate-in fade-in duration-300">
+          <div className="bg-white w-full max-w-5xl h-[85vh] rounded-[48px] shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-500">
+            <div className="px-12 py-10 flex items-center justify-between bg-zinc-50/50 border-b border-zinc-100">
+              <div>
+                <h3 className="text-3xl font-black text-emerald-900 tracking-tight leading-tight">Edit Product</h3>
+                <p className="text-zinc-500 text-sm font-bold mt-1 tracking-widest uppercase opacity-60">Modify <span className="text-[#151c27]">{selectedProduct.name}</span></p>
+              </div>
+              <button
+                onClick={() => {
+                  setIsEditProductModalOpen(false);
+                  setSelectedProduct(null);
+                  setEditProductExtras([]);
+                  setEditNewExtraName('');
+                  setEditNewExtraPrice('');
+                }}
+                className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-zinc-400 hover:text-red-500 hover:shadow-xl transition-all active:scale-90"
+              >
+                <X size={24} />
+              </button>
+            </div>
+
+            <form onSubmit={handleEditProduct} className="flex-grow overflow-y-auto p-12 custom-scrollbar">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                <div className="space-y-10">
+                  <section className="space-y-6">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                        <Activity size={16} />
+                      </div>
+                      <h4 className="text-lg font-black text-[#151c27]">Product Information</h4>
+                    </div>
+
+                    <div className="space-y-4">
+                      <div>
+                        <label className="text-xs font-black text-zinc-400 uppercase tracking-widest ml-1 mb-2 block">Product Name</label>
+                        <input
+                          type="text"
+                          required
+                          value={editProductForm.name}
+                          onChange={(e) => setEditProductForm({ ...editProductForm, name: e.target.value })}
+                          className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all font-medium text-[#151c27]"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-xs font-black text-zinc-400 uppercase tracking-widest ml-1 mb-2 block">Price (₦)</label>
+                          <div className="relative">
+                            <span className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-400 font-bold">₦</span>
+                            <input
+                              type="number"
+                              required
+                              min="0"
+                              value={editProductForm.price}
+                              onChange={(e) => setEditProductForm({ ...editProductForm, price: Math.max(0, e.target.value) })}
+                              className="w-full pl-12 pr-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all font-medium text-[#151c27]"
+                            />
+                          </div>
+                        </div>
+                        <div>
+                          <label className="text-xs font-black text-zinc-400 uppercase tracking-widest ml-1 mb-2 block">Category</label>
+                          <select
+                            value={editProductForm.category}
+                            onChange={(e) => setEditProductForm({ ...editProductForm, category: e.target.value })}
+                            className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all font-medium text-[#151c27] appearance-none cursor-pointer"
+                          >
+                            {categories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-black text-zinc-400 uppercase tracking-widest ml-1 mb-2 block">Description</label>
+                        <textarea
+                          value={editProductForm.description}
+                          onChange={(e) => setEditProductForm({ ...editProductForm, description: e.target.value })}
+                          rows={4}
+                          className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all font-medium text-[#151c27] resize-none"
+                        ></textarea>
+                      </div>
+
+                      <div className="flex items-center gap-3 pt-2">
+                        <input
+                          type="checkbox"
+                          id="edit_is_available"
+                          checked={editProductForm.is_available}
+                          onChange={(e) => setEditProductForm({ ...editProductForm, is_available: e.target.checked })}
+                          className="w-5 h-5 accent-emerald-500 rounded cursor-pointer"
+                        />
+                        <label htmlFor="edit_is_available" className="text-xs font-bold text-[#151c27] uppercase tracking-wider cursor-pointer">Available in Store</label>
+                      </div>
+                    </div>
+                  </section>
+                </div>
+
+                <div className="space-y-10">
+                  <section className="space-y-6">
+                    <div className="flex items-center gap-3 mb-2">
+                      <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                        <Image size={16} />
+                      </div>
+                      <h4 className="text-lg font-black text-[#151c27]">Media</h4>
+                    </div>
+
+                    <div className="space-y-6">
+                      <div
+                        onClick={() => document.getElementById('editProductImage').click()}
+                        className="border-4 border-dashed border-zinc-100 rounded-[32px] p-12 text-center space-y-4 hover:border-emerald-200 transition-all group cursor-pointer bg-zinc-50/30"
+                      >
+                        <input
+                          type="file"
+                          id="editProductImage"
+                          hidden
+                          accept="image/*"
+                          onChange={(e) => {
+                            const file = e.target.files[0];
+                            if (file) {
+                              setEditProductForm({
+                                ...editProductForm,
+                                image: file,
+                                imagePreview: URL.createObjectURL(file)
+                              });
+                            }
+                          }}
+                        />
+                        <div className="w-20 h-20 bg-white rounded-3xl flex items-center justify-center mx-auto shadow-sm group-hover:scale-110 transition-transform">
+                          <CloudUpload size={32} className="text-emerald-500" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-black text-[#151c27]">Change product photo</p>
+                          <p className="text-xs text-zinc-400 font-bold mt-1">PNG, JPG up to 10MB</p>
+                        </div>
+                        <button type="button" className="px-6 py-2.5 bg-white border border-zinc-100 rounded-xl text-xs font-black uppercase tracking-widest hover:bg-[#151c27] hover:text-white transition-all">Browse Files</button>
+                      </div>
+
+                      {editProductForm.imagePreview && (
+                        <div className="flex items-center gap-4">
+                          <div className="w-24 h-24 rounded-2xl bg-zinc-100 overflow-hidden border border-zinc-200 relative group">
+                            <img src={editProductForm.imagePreview} className="w-full h-full object-cover" alt="Product Preview" />
+                            <button
+                              type="button"
+                              onClick={(e) => { e.stopPropagation(); setEditProductForm({ ...editProductForm, image: null, imagePreview: null }) }}
+                              className="absolute inset-0 bg-red-500/80 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                            >
+                              <X size={20} />
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </section>
+
+                  {/* Sub Items / Extras Section */}
+                  <section className="space-y-6 pt-6 border-t border-zinc-100">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600">
+                          <Plus size={16} />
+                        </div>
+                        <h4 className="text-lg font-black text-[#151c27]">Sub Items / Extras</h4>
+                      </div>
+                      <span className="text-[10px] font-black bg-zinc-100 px-2.5 py-1 rounded-full text-zinc-500 uppercase tracking-widest">
+                        {editProductExtras.length} options
+                      </span>
+                    </div>
+
+                    {/* Add extra form fields inline */}
+                    <div className="flex items-end gap-3 bg-zinc-50 p-4 rounded-2xl border border-zinc-200">
+                      <div className="flex-1 space-y-1.5">
+                        <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block ml-0.5">Option Name</label>
+                        <input
+                          type="text"
+                          placeholder="e.g. Extra Cheese"
+                          value={editNewExtraName}
+                          onChange={(e) => setEditNewExtraName(e.target.value)}
+                          className="w-full px-4 py-2.5 bg-white border border-zinc-100 rounded-xl focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none text-xs font-medium text-[#151c27]"
+                        />
+                      </div>
+                      <div className="w-[100px] space-y-1.5">
+                        <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block ml-0.5">Price (₦)</label>
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="0"
+                          value={editNewExtraPrice}
+                          onChange={(e) => setEditNewExtraPrice(e.target.value)}
+                          className="w-full px-4 py-2.5 bg-white border border-zinc-100 rounded-xl focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none text-xs font-medium text-[#151c27]"
+                        />
+                      </div>
+                      <div className="w-[80px] space-y-1.5">
+                        <label className="text-[9px] font-black text-zinc-400 uppercase tracking-widest block ml-0.5">Qty</label>
+                        <input
+                          type="number"
+                          min="0"
+                          placeholder="10"
+                          value={editNewExtraQuantity}
+                          onChange={(e) => setEditNewExtraQuantity(e.target.value)}
+                          className="w-full px-4 py-2.5 bg-white border border-zinc-100 rounded-xl focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none text-xs font-medium text-[#151c27]"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAddExtraInEdit}
+                        className="p-3 bg-[#151c27] text-white rounded-xl hover:bg-zinc-800 transition-colors flex items-center justify-center h-[38px] w-[38px]"
+                        title="Add Option"
+                      >
+                        <Plus size={16} />
+                      </button>
+                    </div>
+
+                    {/* List of sub items */}
+                    <div className="space-y-2 max-h-[160px] overflow-y-auto pr-1">
+                      {editProductExtras.map((extra) => (
+                        <div key={extra.id} className="flex items-center justify-between p-3 bg-white border border-zinc-200 rounded-xl">
+                          <div className="space-y-0.5">
+                            <p className="text-xs font-bold text-[#151c27]">{extra.name}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="text-[10px] text-emerald-600 font-extrabold">
+                                +{store.currency === 'NGN' || store.currency === 'USD' ? '₦' : store.currency}{Number(extra.price).toLocaleString()}
+                              </p>
+                              <span className="text-[10px] text-zinc-400 font-bold">
+                                (Qty: {extra.quantity})
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleToggleExtraAvailabilityInEdit(extra)}
+                              className={`px-3 py-1 rounded-full text-[8px] font-black uppercase tracking-wider transition-colors border ${extra.is_available
+                                ? 'bg-emerald-100 text-emerald-600 border-emerald-200 hover:bg-emerald-200'
+                                : 'bg-zinc-200 text-zinc-500 border-zinc-300 hover:bg-zinc-300'
+                                }`}
+                            >
+                              {extra.is_available ? 'Available' : 'Out'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteExtraInEdit(extra)}
+                              className="p-2.5 hover:bg-red-50 hover:text-red-500 text-zinc-400 rounded-xl border border-transparent hover:border-red-100 transition-all"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                      {editProductExtras.length === 0 && (
+                        <p className="text-xs text-zinc-400 font-medium italic text-center py-4">No sub items configured for this product yet.</p>
+                      )}
+                    </div>
+                  </section>
+                </div>
+              </div>
+
+              <div className="mt-12 pt-8 border-t border-zinc-100 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-zinc-400">
+                  <Clock size={16} />
+                  <span className="text-xs font-bold uppercase tracking-widest font-mono">EDIT MODE</span>
+                </div>
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsEditProductModalOpen(false);
+                      setSelectedProduct(null);
+                      setEditProductExtras([]);
+                      setEditNewExtraName('');
+                      setEditNewExtraPrice('');
+                    }}
+                    className="px-10 py-4 bg-white border border-zinc-100 rounded-2xl text-zinc-500 font-black text-xs uppercase tracking-widest hover:bg-zinc-100 transition-all active:scale-95"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSubmittingEditProduct}
+                    className="px-12 py-4 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-500/20 active:scale-95 disabled:opacity-50 disabled:cursor-wait"
+                  >
+                    {isSubmittingEditProduct ? 'Saving...' : 'Update Product'}
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Navigation & Header Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -507,7 +1063,12 @@ export default function StoreDetail() {
       <div className="space-y-0">
         <div className="flex justify-end mb-4">
           <button
-            onClick={() => setIsAddProductModalOpen(true)}
+            onClick={() => {
+              setDraftExtras([]);
+              setNewExtraName('');
+              setNewExtraPrice('');
+              setIsAddProductModalOpen(true);
+            }}
             className="px-8 py-3.5 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase tracking-widest hover:bg-emerald-700 transition-all flex items-center gap-2 shadow-lg shadow-emerald-600/20 active:scale-95"
           >
             <Plus size={18} /> Add New Product
@@ -562,9 +1123,49 @@ export default function StoreDetail() {
                             <span className="text-[9px] font-bold text-zinc-400 mr-0.5">₦</span>
                             {Number(product.price).toLocaleString()}
                           </div>
-                          <button className="w-6 h-6 rounded-lg bg-zinc-50 flex items-center justify-center text-zinc-400 hover:bg-[#151c27] hover:text-white transition-all group/btn">
-                            <Plus size={12} className="group-hover/btn:rotate-90 transition-transform" />
-                          </button>
+                          <div className="flex gap-1.5">
+                            <button
+                              onClick={() => {
+                                setSelectedProduct(product);
+                                setIsManageExtrasOpen(true);
+                              }}
+                              className="w-6 h-6 rounded-lg bg-zinc-50 flex items-center justify-center text-zinc-400 hover:bg-[#151c27] hover:text-white transition-all group/btn"
+                              title="Manage Extras"
+                            >
+                              <Plus size={12} className="group-hover/btn:rotate-90 transition-transform" />
+                            </button>
+                            <button
+                              onClick={() => {
+                                setSelectedProduct(product);
+                                setEditProductExtras(product.sub_items || []);
+                                setEditProductForm({
+                                  name: product.name,
+                                  price: product.price,
+                                  category: product.category || 'General',
+                                  description: product.description || '',
+                                  is_available: product.is_available,
+                                  image: null,
+                                  imagePreview: product.image
+                                });
+                                setIsEditProductModalOpen(true);
+                              }}
+                              className="w-6 h-6 rounded-lg bg-zinc-50 flex items-center justify-center text-zinc-400 hover:bg-emerald-50 hover:text-emerald-600 transition-all border border-zinc-150 hover:border-emerald-150"
+                              title="Edit Product"
+                            >
+                              <Edit size={12} />
+                            </button>
+                            <button
+                              onClick={() => {
+                                if (confirm(`Are you sure you want to delete "${product.name}"?`)) {
+                                  handleDeleteProduct(product.id);
+                                }
+                              }}
+                              className="w-6 h-6 rounded-lg bg-zinc-50 flex items-center justify-center text-zinc-400 hover:bg-red-50 hover:text-red-500 transition-all border border-zinc-150 hover:border-red-150"
+                              title="Delete Product"
+                            >
+                              <Trash2 size={12} />
+                            </button>
+                          </div>
                         </div>
                       </div>
                     </div>
@@ -603,16 +1204,118 @@ export default function StoreDetail() {
             </div>
           )}
           {activeTab === 'orders' && (
-            <div className="bg-white rounded-[32px] border border-zinc-100 shadow-sm p-20 text-center space-y-6">
-              <div className="w-24 h-24 bg-zinc-50 rounded-[40px] flex items-center justify-center mx-auto text-zinc-300">
-                <Clock size={40} />
-              </div>
-              <div>
-                <h3 className="text-xl font-black text-[#151c27]">No orders yet</h3>
-                <p className="text-zinc-500 font-medium  mx-auto mt-2 text-sm leading-relaxed ">
-                  Once customers start placing orders through your QR menu, they will appear here.
-                </p>
-              </div>
+            <div className="space-y-6">
+              {isLoadingOrders ? (
+                <div className="flex items-center justify-center p-20">
+                  <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+              ) : orders.length > 0 ? (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  {getGroupedOrders().map((group) => {
+                    const groupTotal = group.items.reduce((sum, item) => {
+                      let itemPrice = parseFloat(item.product_details?.price || item.product?.price || 0);
+                      const extrasSum = (item.extras || []).reduce((eSum, ex) => eSum + parseFloat(ex.price) * ex.selectedQty, 0);
+                      return sum + (itemPrice + extrasSum) * item.quantity;
+                    }, 0);
+
+                    return (
+                      <div key={group.order_group_id} className="bg-white rounded-3xl border border-zinc-150 p-6 flex flex-col justify-between hover:shadow-lg transition-all space-y-4">
+                        <div className="space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div>
+                              <h4 className="text-base font-black text-[#151c27]">{group.customer_name}</h4>
+                              <p className="text-[10px] text-zinc-400 font-bold mt-0.5">{new Date(group.created_at).toLocaleString()}</p>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {group.table_number && (
+                                <span className="px-2.5 py-1 bg-zinc-100 border border-zinc-200 text-zinc-650 rounded-lg text-[9px] font-black uppercase tracking-wider">
+                                  {group.table_number}
+                                </span>
+                              )}
+                              <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider border ${
+                                group.status === 'completed'
+                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
+                                  : group.status === 'cancelled'
+                                    ? 'bg-red-50 border-red-200 text-red-500'
+                                    : 'bg-amber-50 border-amber-200 text-amber-600'
+                              }`}>
+                                {group.status}
+                              </span>
+                            </div>
+                          </div>
+
+                          {group.notes && (
+                            <div className="bg-zinc-50 border border-zinc-100 rounded-xl p-3 text-xs font-medium text-zinc-500 italic leading-relaxed">
+                              &ldquo;{group.notes}&rdquo;
+                            </div>
+                          )}
+
+                          <div className="divide-y divide-zinc-100 pt-2">
+                            {group.items.map((item) => (
+                              <div key={item.id} className="py-2.5 flex items-start justify-between gap-4">
+                                <div className="space-y-1">
+                                  <div className="flex items-baseline gap-1.5">
+                                    <span className="text-xs font-black text-emerald-650">{item.quantity}x</span>
+                                    <span className="text-xs font-bold text-zinc-800">{item.product_details?.name || 'Product'}</span>
+                                  </div>
+                                  {item.extras && item.extras.length > 0 && (
+                                    <div className="flex flex-wrap gap-1 pl-5">
+                                      {item.extras.map((ex, idx) => (
+                                        <span key={idx} className="text-[9px] text-[#006747] font-extrabold bg-[#e6f4ea]/40 px-2 py-0.5 rounded-full border border-emerald-100">
+                                          {ex.selectedQty}x {ex.name} (+₦{(ex.price * ex.selectedQty).toLocaleString()})
+                                        </span>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                                <span className="text-xs font-black text-zinc-900">
+                                  ₦{((parseFloat(item.product_details?.price || 0) + (item.extras || []).reduce((eSum, ex) => eSum + parseFloat(ex.price) * ex.selectedQty, 0)) * item.quantity).toLocaleString()}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="pt-4 border-t border-zinc-100 flex items-center justify-between gap-3">
+                          <div>
+                            <p className="text-[9px] text-zinc-400 font-black uppercase tracking-wider">Total Value</p>
+                            <p className="text-base font-black text-emerald-600">₦{groupTotal.toLocaleString()}</p>
+                          </div>
+                          
+                          {group.status === 'pending' && (
+                            <div className="flex items-center gap-2">
+                              <button
+                                onClick={() => handleUpdateGroupStatus(group, 'cancelled')}
+                                className="px-4 py-2 text-[10px] font-black uppercase tracking-wider text-zinc-400 hover:text-red-500 border border-zinc-200 hover:border-red-250 rounded-xl bg-white hover:bg-red-50/20 active:scale-95 transition-all"
+                              >
+                                Cancel
+                              </button>
+                              <button
+                                onClick={() => handleUpdateGroupStatus(group, 'completed')}
+                                className="px-4 py-2 text-[10px] font-black uppercase tracking-wider text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-md active:scale-95 transition-all"
+                              >
+                                Complete
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className="bg-white rounded-[32px] border border-zinc-100 shadow-sm p-20 text-center space-y-6">
+                  <div className="w-24 h-24 bg-zinc-50 rounded-[40px] flex items-center justify-center mx-auto text-zinc-300">
+                    <Clock size={40} />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-black text-[#151c27]">No orders yet</h3>
+                    <p className="text-zinc-500 font-medium  mx-auto mt-2 text-sm leading-relaxed ">
+                      Once customers start placing orders through your QR menu, they will appear here.
+                    </p>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -695,6 +1398,90 @@ export default function StoreDetail() {
                           rows={4}
                           className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all font-medium text-[#151c27] resize-none"
                         ></textarea>
+                      </div>
+
+                      <div className="pt-6 border-t border-zinc-100 space-y-4">
+                        <div className="flex items-center gap-2">
+                          <Plus size={16} className="text-emerald-600" />
+                          <h5 className="text-xs font-black text-[#151c27] uppercase tracking-wider">Add Options / Extras (Optional)</h5>
+                        </div>
+
+                        {/* List of draft extras */}
+                        {draftExtras.length > 0 && (
+                          <div className="space-y-2 max-h-[150px] overflow-y-auto pr-1">
+                            {draftExtras.map((item, idx) => (
+                              <div key={idx} className="flex items-center justify-between p-3 bg-zinc-50 border border-zinc-100 rounded-xl">
+                                <div>
+                                  <span className="text-xs font-bold text-zinc-700">{item.name}</span>
+                                  <span className="text-[10px] text-emerald-600 font-extrabold ml-2">
+                                    +{store.currency === 'NGN' || store.currency === 'USD' ? '₦' : store.currency}{Number(item.price).toLocaleString()}
+                                  </span>
+                                  <span className="text-[10px] text-zinc-400 font-bold ml-2">
+                                    (Qty: {item.quantity})
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setDraftExtras(draftExtras.filter((_, i) => i !== idx))}
+                                  className="text-zinc-400 hover:text-red-500 transition-colors"
+                                >
+                                  <X size={14} />
+                                </button>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+
+                        {/* Inputs to add new extra */}
+                        <div className="flex gap-2">
+                          <div className="flex-grow">
+                            <input
+                              type="text"
+                              placeholder="Option Name (e.g. Extra Cheese)"
+                              value={newExtraName}
+                              onChange={(e) => setNewExtraName(e.target.value)}
+                              className="w-full px-4 py-2.5 bg-zinc-50 border border-zinc-100 rounded-xl focus:ring-2 focus:ring-emerald-500/10 outline-none text-xs font-medium text-[#151c27]"
+                            />
+                          </div>
+                          <div className="w-[100px] relative">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs font-bold">₦</span>
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder="0"
+                              value={newExtraPrice}
+                              onChange={(e) => setNewExtraPrice(e.target.value)}
+                              className="w-full pl-6 pr-3 py-2.5 bg-zinc-50 border border-zinc-100 rounded-xl focus:ring-2 focus:ring-emerald-500/10 outline-none text-xs font-medium text-[#151c27]"
+                            />
+                          </div>
+                          <div className="w-[80px]">
+                            <input
+                              type="number"
+                              min="0"
+                              placeholder="10"
+                              value={newExtraQuantity}
+                              onChange={(e) => setNewExtraQuantity(e.target.value)}
+                              className="w-full px-3 py-2.5 bg-zinc-50 border border-zinc-100 rounded-xl focus:ring-2 focus:ring-emerald-500/10 outline-none text-xs font-medium text-[#151c27]"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (!newExtraName || newExtraPrice === '') return;
+                              setDraftExtras([...draftExtras, {
+                                name: newExtraName,
+                                price: parseFloat(newExtraPrice) || 0,
+                                quantity: parseInt(newExtraQuantity) || 0
+                              }]);
+                              setNewExtraName('');
+                              setNewExtraPrice('');
+                              setNewExtraQuantity('10');
+                            }}
+                            className="px-4 py-2.5 bg-[#151c27] text-white rounded-xl text-xs font-black uppercase tracking-widest hover:bg-zinc-800 transition-all active:scale-95 flex items-center justify-center gap-1.5"
+                          >
+                            Add
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </section>
@@ -861,6 +1648,224 @@ const QRModal = ({ isOpen, onClose, store, storeUrl, onPrint }) => {
               <Printer size={20} /> Download
             </button>
           </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const ManageExtrasModal = ({ isOpen, onClose, product, storeCurrency, accessToken, onExtrasUpdated }) => {
+  const [extras, setExtras] = useState(product.sub_items || []);
+  const [name, setName] = useState('');
+  const [price, setPrice] = useState('');
+  const [qty, setQty] = useState('10');
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    setExtras(product.sub_items || []);
+  }, [product]);
+
+  const handleAddExtra = (e) => {
+    e.preventDefault();
+    if (!name || !price) return;
+    const newExtra = {
+      id: `temp_${Date.now()}`,
+      name,
+      price: parseFloat(price),
+      quantity: parseInt(qty) || 0,
+      is_available: true
+    };
+    setExtras([...extras, newExtra]);
+    setName('');
+    setPrice('');
+    setQty('10');
+  };
+
+  const handleDeleteExtra = (id) => {
+    setExtras(extras.filter(item => item.id !== id));
+  };
+
+  const handleToggleAvailability = (item) => {
+    setExtras(extras.map(ex =>
+      ex.id === item.id ? { ...ex, is_available: !ex.is_available } : ex
+    ));
+  };
+
+  const handleSaveExtras = async () => {
+    console.log('ok')
+    setIsSaving(true);
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    const targetUrl = `${API_URL}/api/stores/products/${product.id}/extras/`;
+    try {
+      const response = await fetch(targetUrl, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(extras.map(extra => ({
+          id: extra.id,
+          name: extra.name,
+          price: parseFloat(extra.price),
+          quantity: parseInt(extra.quantity) || 0,
+          is_available: extra.is_available ?? true
+        })))
+      });
+      if (response.ok) {
+        const savedExtras = await response.json();
+        console.log('[DEBUG] Extras saved successfully:', savedExtras);
+        onExtrasUpdated({
+          ...product,
+          sub_items: savedExtras
+        });
+        onClose();
+      } else {
+        const errBody = await response.text();
+        console.error('[DEBUG] Failed to save extras. Status:', response.status, 'Body:', errBody);
+      }
+    } catch (err) {
+      console.error('Failed to save extras:', err);
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-[#151c27]/40 backdrop-blur-md animate-in fade-in duration-300">
+      <div className="bg-white w-full max-w-3xl h-[80vh] rounded-[48px] shadow-2xl flex flex-col overflow-hidden animate-in zoom-in-95 duration-500">
+        <div className="px-12 py-8 flex items-center justify-between bg-zinc-50/50 border-b border-zinc-100">
+          <div>
+            <h3 className="text-2xl font-black text-[#151c27] tracking-tight leading-tight">Manage Extras</h3>
+            <p className="text-zinc-400 text-xs font-bold mt-1 tracking-widest uppercase opacity-60">Add custom choices for <span className="text-emerald-600 font-extrabold">{product.name}</span></p>
+          </div>
+          <button
+            onClick={onClose}
+            className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-zinc-400 hover:text-red-500 hover:shadow-xl transition-all active:scale-90"
+          >
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="flex-grow overflow-y-auto p-12 flex flex-col md:flex-row gap-8 custom-scrollbar">
+          {/* Add New Option Form */}
+          <div className="w-full md:w-[320px] bg-zinc-50/50 p-6 rounded-3xl border border-zinc-100 flex flex-col justify-between h-fit md:order-2">
+            <h4 className="text-sm font-black text-[#151c27] uppercase tracking-wider mb-4">Add New Option</h4>
+            <form onSubmit={handleAddExtra} className="space-y-4">
+              <div>
+                <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest block mb-1">Option Name</label>
+                <input
+                  type="text"
+                  required
+                  placeholder="e.g. Extra Cheese"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full px-4 py-3 bg-white border border-zinc-100 rounded-xl focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all text-xs font-medium text-[#151c27]"
+                />
+              </div>
+
+              <div>
+                <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest block mb-1">Extra Price</label>
+                <div className="relative">
+                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-xs font-bold">₦</span>
+                  <input
+                    type="number"
+                    required
+                    min="0"
+                    placeholder="0.00"
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
+                    className="w-full pl-8 pr-4 py-3 bg-white border border-zinc-100 rounded-xl focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all text-xs font-medium text-[#151c27]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[10px] font-black text-zinc-400 uppercase tracking-widest block mb-1">Quantity</label>
+                <input
+                  type="number"
+                  required
+                  min="0"
+                  placeholder="10"
+                  value={qty}
+                  onChange={(e) => setQty(e.target.value)}
+                  className="w-full px-4 py-3 bg-white border border-zinc-100 rounded-xl focus:ring-2 focus:ring-emerald-500/10 focus:border-emerald-500 outline-none transition-all text-xs font-medium text-[#151c27]"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-3 bg-[#151c27] text-white rounded-xl font-black text-xs uppercase tracking-widest hover:bg-zinc-800 transition-all shadow-lg shadow-black/10 active:scale-95 flex items-center justify-center gap-2"
+              >
+                <Plus size={14} />
+                Add Extra
+              </button>
+            </form>
+          </div>
+
+          {/* Current Extras List */}
+          <div className="flex-1 space-y-4 md:order-1">
+            <h4 className="text-sm font-black text-[#151c27] uppercase tracking-wider">Current Extras ({extras.length})</h4>
+            {extras.length === 0 ? (
+              <div className="bg-zinc-50 rounded-3xl p-8 text-center text-zinc-400 border border-dashed border-zinc-200">
+                <p className="text-xs font-bold">No extras created for this item yet.</p>
+                <p className="text-[10px] mt-1">Add items like toppings, sizes, or sides using the form above.</p>
+              </div>
+            ) : (
+              <div className="space-y-3 max-h-[45vh] overflow-y-auto pr-2">
+                {extras.map((item) => (
+                  <div key={item.id} className="flex items-center justify-between p-4 bg-zinc-50 rounded-2xl border border-zinc-100 hover:shadow-md transition-all">
+                    <div>
+                      <p className="font-bold text-[#151c27] text-sm">{item.name}</p>
+                      <div className="flex items-center gap-2 mt-0.5">
+                        <p className="text-xs text-emerald-600 font-black">
+                          +{storeCurrency === 'NGN' || storeCurrency === 'USD' ? '₦' : storeCurrency}{Number(item.price).toLocaleString()}
+                        </p>
+                        <span className="text-[10px] text-zinc-400 font-bold">
+                          (Qty: {item.quantity})
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => handleToggleAvailability(item)}
+                        className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-wider transition-colors border ${item.is_available
+                          ? 'bg-emerald-100 text-emerald-600 border-emerald-200 hover:bg-emerald-200'
+                          : 'bg-zinc-200 text-zinc-500 border-zinc-300 hover:bg-zinc-300'
+                          }`}
+                      >
+                        {item.is_available ? 'Available' : 'Out'}
+                      </button>
+                      <button
+                        onClick={() => handleDeleteExtra(item.id)}
+                        className="p-2.5 bg-white border border-zinc-100 rounded-xl text-zinc-400 hover:text-red-500 hover:bg-red-50 transition-colors shadow-sm"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="px-12 py-6 bg-zinc-50/50 border-t border-zinc-100 flex items-center justify-between">
+          <button
+            onClick={onClose}
+            className="px-8 py-3 bg-white border border-zinc-200 rounded-xl text-zinc-500 font-bold text-xs uppercase tracking-widest hover:bg-zinc-100 transition-all active:scale-95"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleSaveExtras}
+            disabled={isSaving}
+            className="px-10 py-3 bg-emerald-600 text-white rounded-xl font-bold text-xs uppercase tracking-widest hover:bg-emerald-700 transition-all shadow-xl shadow-emerald-500/20 active:scale-95 disabled:opacity-50 flex items-center gap-2"
+          >
+            {isSaving ? 'Saving Changes...' : 'Save Changes'}
+          </button>
         </div>
       </div>
     </div>
