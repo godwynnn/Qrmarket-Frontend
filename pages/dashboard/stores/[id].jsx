@@ -16,6 +16,7 @@ import {
   XCircle,
   Clock,
   ArrowLeft,
+  ChevronRight,
   Settings,
   Package,
   Camera,
@@ -1230,11 +1231,12 @@ export default function StoreDetail() {
                   <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin"></div>
                 </div>
               ) : orders.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {getGroupedOrders().map((group) => {
-                    const groupTotal = group.items.reduce((sum, item) => {
-                      return sum + parseFloat(item.amount || 0);
-                    }, 0);
+                <div className="space-y-6">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    {getGroupedOrders().slice(0, 4).map((group) => {
+                      const groupTotal = group.items.reduce((sum, item) => {
+                        return sum + parseFloat(item.amount || 0);
+                      }, 0);
 
                     return (
                       <div key={group.order_group_id} className="bg-white rounded-3xl border border-zinc-150 p-6 flex flex-col justify-between hover:shadow-lg transition-all space-y-4">
@@ -1319,6 +1321,18 @@ export default function StoreDetail() {
                       </div>
                     );
                   })}
+                  </div>
+                  {getGroupedOrders().length > 4 && (
+                    <div className="flex justify-center pt-4">
+                      <button
+                        onClick={() => router.push(`/dashboard/stores/${id}/orders`)}
+                        className="px-8 py-3 bg-zinc-50 border border-zinc-200 text-[#151c27] hover:bg-zinc-100 rounded-2xl text-xs font-black uppercase tracking-wider transition-all active:scale-95 flex items-center gap-2 group"
+                      >
+                        See more
+                        <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="bg-white rounded-[32px] border border-zinc-100 shadow-sm p-20 text-center space-y-6">

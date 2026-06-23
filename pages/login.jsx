@@ -98,21 +98,135 @@ export default function Login() {
       <div className="bg-surface-bright text-on-background min-h-screen flex overflow-hidden">
         {/* Left Side: QR Scan Hero Visual */}
         <section className="hidden lg:block relative w-1/2 h-full overflow-hidden">
-          <div className="absolute inset-0 bg-primary/20 z-10 backdrop-overlay"></div>
-          {/* Main Background - Using generated scan preview */}
-          <img
-            alt="Smartphone scanning QR code"
-            className="absolute inset-0 w-full h-full object-cover grayscale-[20%] brightness-[0.85]"
-            src="/images/qr_scan.png"
-          />
+          <style dangerouslySetInnerHTML={{ __html: `
+            @keyframes float-y-slow {
+              0%, 100% { transform: translateY(0px) rotate(0deg); }
+              50% { transform: translateY(-20px) rotate(2deg); }
+            }
+            @keyframes float-y-medium {
+              0%, 100% { transform: translateY(0px) rotate(0deg); }
+              50% { transform: translateY(-12px) rotate(-2deg); }
+            }
+            @keyframes pulse-ring {
+              0% { transform: scale(0.95); opacity: 0.25; }
+              50% { transform: scale(1.05); opacity: 0.45; }
+              100% { transform: scale(0.95); opacity: 0.25; }
+            }
+            @keyframes dash {
+              to {
+                stroke-dashoffset: -40;
+              }
+            }
+            .float-slow {
+              transform-origin: center;
+              animation: float-y-slow 6s ease-in-out infinite;
+            }
+            .float-medium {
+              transform-origin: center;
+              animation: float-y-medium 4.5s ease-in-out infinite;
+            }
+            .pulse-glow {
+              transform-origin: center;
+              animation: pulse-ring 4s ease-in-out infinite;
+            }
+            .dash-line {
+              stroke-dasharray: 8, 4;
+              animation: dash 5s linear infinite;
+            }
+          ` }} />
+          
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0c1017] via-[#111721] to-[#151c27] z-0"></div>
 
-          {/* Scan Animation Overlay */}
-          <div className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none">
-            <div className="relative">
-              <div className="w-[300px] h-[300px] border-2 border-white/30 rounded-[40px] flex items-center justify-center">
-                <div className="absolute inset-x-[-20px] top-1/2 h-[2px] bg-primary-container/60 shadow-[0_0_15px_#10B981] animate-scan-line"></div>
-              </div>
-            </div>
+          {/* Central Interactive SVG Canvas */}
+          <div className="absolute inset-0 flex items-center justify-center z-10 p-12">
+            <svg viewBox="0 0 800 800" className="w-full h-full max-h-[75vh] select-none pointer-events-none">
+              <defs>
+                <linearGradient id="storeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#10B981" />
+                  <stop offset="100%" stopColor="#059669" />
+                </linearGradient>
+                <linearGradient id="cartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#3B82F6" />
+                  <stop offset="100%" stopColor="#1D4ED8" />
+                </linearGradient>
+                <linearGradient id="chartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#F59E0B" />
+                  <stop offset="100%" stopColor="#D97706" />
+                </linearGradient>
+                <linearGradient id="qrGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#06B6D4" />
+                  <stop offset="100%" stopColor="#0891B2" />
+                </linearGradient>
+                <radialGradient id="bgGlow" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor="#10B981" stopOpacity="0.15" />
+                  <stop offset="100%" stopColor="#10B981" stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
+              {/* Radial glow background */}
+              <circle cx="400" cy="400" r="300" fill="url(#bgGlow)" className="pulse-glow" />
+
+              {/* Cyber Grid Lines */}
+              <g stroke="#ffffff" strokeOpacity="0.03" strokeWidth="1">
+                <line x1="100" y1="400" x2="700" y2="400" />
+                <line x1="400" y1="100" x2="400" y2="700" />
+                <circle cx="400" cy="400" r="150" fill="none" />
+                <circle cx="400" cy="400" r="250" fill="none" />
+              </g>
+
+              {/* Connective pulses */}
+              <g stroke="#10B981" strokeOpacity="0.15" strokeWidth="2" fill="none">
+                <path d="M 400,400 L 250,250" className="dash-line" />
+                <path d="M 400,400 L 550,250" className="dash-line" />
+                <path d="M 400,400 L 220,480" className="dash-line" />
+                <path d="M 400,400 L 580,480" className="dash-line" />
+              </g>
+
+              {/* 1. Shop Front Canopy Hub */}
+              <g transform="translate(340, 320)" className="float-medium">
+                <rect x="10" y="90" width="100" height="40" rx="8" fill="#1e293b" stroke="#334155" strokeWidth="2" />
+                <rect x="25" y="30" width="10" height="60" fill="#475569" />
+                <rect x="85" y="30" width="10" height="60" fill="#475569" />
+                <path d="M 10,30 L 110,30 L 120,10 L 0,10 Z" fill="url(#storeGrad)" />
+                <path d="M 20,30 L 30,30 L 25,10 L 15,10 Z" fill="#ffffff" fillOpacity="0.2" />
+                <path d="M 50,30 L 60,30 L 55,10 L 45,10 Z" fill="#ffffff" fillOpacity="0.2" />
+                <path d="M 80,30 L 90,30 L 85,10 L 75,10 Z" fill="#ffffff" fillOpacity="0.2" />
+                <rect x="45" y="55" width="30" height="35" rx="4" fill="#0c1017" stroke="#10B981" strokeWidth="1" />
+              </g>
+
+              {/* 2. Floating Shopping Cart Node */}
+              <g transform="translate(250, 250)" className="float-slow">
+                <circle cx="0" cy="0" r="45" fill="#0c1017" stroke="#3b82f6" strokeWidth="2" />
+                <path d="M -15,-10 H -5 L 0,10 H 15 L 20,-5 H 0" fill="none" stroke="url(#cartGrad)" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="-2" cy="16" r="3" fill="#3b82f6" />
+                <circle cx="12" cy="16" r="3" fill="#3b82f6" />
+              </g>
+
+              {/* 3. Floating Analytics Bar Chart Node */}
+              <g transform="translate(550, 250)" className="float-medium">
+                <circle cx="0" cy="0" r="45" fill="#0c1017" stroke="#f59e0b" strokeWidth="2" />
+                <rect x="-18" y="-5" width="8" height="20" rx="2" fill="url(#chartGrad)" />
+                <rect x="-5" y="-15" width="8" height="30" rx="2" fill="url(#chartGrad)" />
+                <rect x="8" y="-22" width="8" height="37" rx="2" fill="url(#chartGrad)" />
+              </g>
+
+              {/* 4. Floating QR Code Scanner Node */}
+              <g transform="translate(220, 480)" className="float-medium">
+                <circle cx="0" cy="0" r="45" fill="#0c1017" stroke="#06b6d4" strokeWidth="2" />
+                <rect x="-15" y="-15" width="30" height="30" rx="6" fill="none" stroke="url(#qrGrad)" strokeWidth="3" />
+                <rect x="-10" y="-10" width="8" height="8" fill="#06b6d4" />
+                <rect x="2" y="-10" width="8" height="8" fill="#06b6d4" />
+                <rect x="-10" y="2" width="8" height="8" fill="#06b6d4" />
+                <rect x="4" y="4" width="4" height="4" fill="#06b6d4" />
+              </g>
+
+              {/* 5. Floating Coin Transaction Node */}
+              <g transform="translate(580, 480)" className="float-slow">
+                <circle cx="0" cy="0" r="45" fill="#0c1017" stroke="#10b981" strokeWidth="2" />
+                <circle cx="0" cy="0" r="22" fill="#10b981" fillOpacity="0.2" stroke="#10b981" strokeWidth="2" />
+                <text x="0" y="6" textAnchor="middle" fill="#10b981" fontSize="20" fontWeight="900">₦</text>
+              </g>
+            </svg>
           </div>
 
           {/* Ambient Brand Overlay */}
