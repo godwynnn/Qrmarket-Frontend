@@ -38,6 +38,8 @@ import Link from 'next/link';
 
 import { QRCodeSVG } from 'qrcode.react';
 
+const DUMMY_NOTIFICATION_AUDIO = "/assets/beep.mp3";
+
 export default function StoreDetail() {
   const router = useRouter();
   const { id } = router.query;
@@ -45,6 +47,45 @@ export default function StoreDetail() {
   const [store, setStore] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const [activeTab, setActiveTab] = useState('products');
+  const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
+  const [isSubmittingProduct, setIsSubmittingProduct] = useState(false);
+  const [productForm, setProductForm] = useState({
+    name: '',
+    price: '',
+    category: 'General',
+    description: '',
+    image: null,
+    imagePreview: null
+  });
+  const [isManageExtrasOpen, setIsManageExtrasOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [draftExtras, setDraftExtras] = useState([]);
+  const [newExtraName, setNewExtraName] = useState('');
+  const [newExtraPrice, setNewExtraPrice] = useState('');
+  const [newExtraQuantity, setNewExtraQuantity] = useState('10');
+  const [isEditProductModalOpen, setIsEditProductModalOpen] = useState(false);
+  const [isSubmittingEditProduct, setIsSubmittingEditProduct] = useState(false);
+  const [editProductForm, setEditProductForm] = useState({
+    name: '',
+    price: '',
+    category: 'General',
+    description: '',
+    is_available: true,
+    image: null,
+    imagePreview: null
+  });
+  const [editProductExtras, setEditProductExtras] = useState([]);
+  const [editNewExtraName, setEditNewExtraName] = useState('');
+  const [editNewExtraPrice, setEditNewExtraPrice] = useState('');
+  const [editNewExtraQuantity, setEditNewExtraQuantity] = useState('10');
+  const [orders, setOrders] = useState([]);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
+
+  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
+
+  const [baseUrl, setBaseUrl] = useState('');
 
   const fetchStore = async () => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -136,6 +177,20 @@ export default function StoreDetail() {
     }
   }, [id, accessToken, activeTab]);
 
+  useEffect(() => {
+    if (router.query.tab) {
+      setActiveTab(router.query.tab);
+    }
+  }, [router.query.tab]);
+
+  useEffect(() => {
+    const handleNewOrder = (e) => {
+      fetchOrders();
+    };
+    window.addEventListener('new-order-received', handleNewOrder);
+    return () => window.removeEventListener('new-order-received', handleNewOrder);
+  }, []);
+
   const handleTogglePublish = async () => {
     const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
     try {
@@ -156,44 +211,7 @@ export default function StoreDetail() {
     }
   };
 
-  const [activeTab, setActiveTab] = useState('products');
-  const [isAddProductModalOpen, setIsAddProductModalOpen] = useState(false);
-  const [isSubmittingProduct, setIsSubmittingProduct] = useState(false);
-  const [productForm, setProductForm] = useState({
-    name: '',
-    price: '',
-    category: 'General',
-    description: '',
-    image: null,
-    imagePreview: null
-  });
-  const [isManageExtrasOpen, setIsManageExtrasOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState(null);
-  const [draftExtras, setDraftExtras] = useState([]);
-  const [newExtraName, setNewExtraName] = useState('');
-  const [newExtraPrice, setNewExtraPrice] = useState('');
-  const [newExtraQuantity, setNewExtraQuantity] = useState('10');
-  const [isEditProductModalOpen, setIsEditProductModalOpen] = useState(false);
-  const [isSubmittingEditProduct, setIsSubmittingEditProduct] = useState(false);
-  const [editProductForm, setEditProductForm] = useState({
-    name: '',
-    price: '',
-    category: 'General',
-    description: '',
-    is_available: true,
-    image: null,
-    imagePreview: null
-  });
-  const [editProductExtras, setEditProductExtras] = useState([]);
-  const [editNewExtraName, setEditNewExtraName] = useState('');
-  const [editNewExtraPrice, setEditNewExtraPrice] = useState('');
-  const [editNewExtraQuantity, setEditNewExtraQuantity] = useState('10');
-  const [orders, setOrders] = useState([]);
-  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
-
-  const [isQrModalOpen, setIsQrModalOpen] = useState(false);
-
-  const [baseUrl, setBaseUrl] = useState('');
+  // State variables moved to top of component
   useEffect(() => {
     if (typeof window !== 'undefined') {
       setBaseUrl(window.location.origin);
@@ -522,6 +540,8 @@ export default function StoreDetail() {
       <Head>
         <title>{store.name} | Dashboard</title>
       </Head>
+
+
 
       <QRModal
         isOpen={isQrModalOpen}
@@ -1213,9 +1233,7 @@ export default function StoreDetail() {
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {getGroupedOrders().map((group) => {
                     const groupTotal = group.items.reduce((sum, item) => {
-                      let itemPrice = parseFloat(item.product_details?.price || item.product?.price || 0);
-                      const extrasSum = (item.extras || []).reduce((eSum, ex) => eSum + parseFloat(ex.price) * ex.selectedQty, 0);
-                      return sum + (itemPrice + extrasSum) * item.quantity;
+                      return sum + parseFloat(item.amount || 0);
                     }, 0);
 
                     return (
@@ -1232,13 +1250,12 @@ export default function StoreDetail() {
                                   {group.table_number}
                                 </span>
                               )}
-                              <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider border ${
-                                group.status === 'completed'
+                              <span className={`px-2.5 py-1 rounded-lg text-[9px] font-black uppercase tracking-wider border ${group.status === 'completed'
                                   ? 'bg-emerald-50 border-emerald-200 text-emerald-600'
                                   : group.status === 'cancelled'
                                     ? 'bg-red-50 border-red-200 text-red-500'
                                     : 'bg-amber-50 border-amber-200 text-amber-600'
-                              }`}>
+                                }`}>
                                 {group.status}
                               </span>
                             </div>
@@ -1269,7 +1286,7 @@ export default function StoreDetail() {
                                   )}
                                 </div>
                                 <span className="text-xs font-black text-zinc-900">
-                                  ₦{((parseFloat(item.product_details?.price || 0) + (item.extras || []).reduce((eSum, ex) => eSum + parseFloat(ex.price) * ex.selectedQty, 0)) * item.quantity).toLocaleString()}
+                                  ₦{parseFloat(item.amount || 0).toLocaleString()}
                                 </span>
                               </div>
                             ))}
@@ -1281,7 +1298,7 @@ export default function StoreDetail() {
                             <p className="text-[9px] text-zinc-400 font-black uppercase tracking-wider">Total Value</p>
                             <p className="text-base font-black text-emerald-600">₦{groupTotal.toLocaleString()}</p>
                           </div>
-                          
+
                           {group.status === 'pending' && (
                             <div className="flex items-center gap-2">
                               <button
