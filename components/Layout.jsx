@@ -70,6 +70,27 @@ export default function Layout({ children }) {
     }
   };
 
+  const handleMarkAllAsRead = async () => {
+    if (!accessToken) return;
+    const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
+    try {
+      const response = await fetch(`${API_URL}/api/orders/notifications/read-all/`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${accessToken}`,
+          'Content-Type': 'application/json'
+        }
+      });
+      if (response.ok) {
+        setNotifications(prev =>
+          prev.map(n => ({ ...n, is_read: true }))
+        );
+      }
+    } catch (err) {
+      console.error('Failed to mark all notifications as read:', err);
+    }
+  };
+
   useEffect(() => {
     if (accessToken) {
       fetchNotifications();
@@ -97,7 +118,8 @@ export default function Layout({ children }) {
           setToast({
             title: data.title || "New Order Received!",
             message: data.message || "A customer has placed a new order.",
-            store: data.store || null
+            store: data.store || null,
+            order_group_id: data.order_group_id || null
           });
 
           // Auto-hide toast after 6 seconds
@@ -198,7 +220,9 @@ export default function Layout({ children }) {
                               handleMarkAsRead(notif.id);
                             }
                             setIsNotificationsOpen(false);
-                            if (notif.store) {
+                            if (notif.order_group_id) {
+                              router.push(`/dashboard/orders/${notif.order_group_id}`);
+                            } else if (notif.store) {
                               router.push(`/dashboard/stores/${notif.store}?tab=orders`);
                             }
                           }}
@@ -221,6 +245,16 @@ export default function Layout({ children }) {
                       </div>
                     )}
                   </div>
+                  {notifications.length > 0 && unreadCount > 0 && (
+                    <div className="p-3 border-t border-zinc-50 bg-[#fbfbfe] text-center shrink-0">
+                      <button
+                        onClick={handleMarkAllAsRead}
+                        className="text-xs font-black text-emerald-600 hover:text-emerald-700 transition-colors py-1.5 px-4 hover:bg-emerald-50 rounded-xl"
+                      >
+                        Mark all as read
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -290,7 +324,9 @@ export default function Layout({ children }) {
         <div
           onClick={() => {
             setToast(null);
-            if (toast.store) {
+            if (toast.order_group_id) {
+              router.push(`/dashboard/orders/${toast.order_group_id}`);
+            } else if (toast.store) {
               router.push(`/dashboard/stores/${toast.store}?tab=orders`);
             }
           }}
