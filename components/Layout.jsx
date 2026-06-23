@@ -294,7 +294,7 @@ export default function Layout({ children }) {
               router.push(`/dashboard/stores/${toast.store}?tab=orders`);
             }
           }}
-          className="fixed bottom-6 right-6 z-[110] max-w-sm w-full bg-[#151c27] text-white p-5 rounded-[24px] border border-emerald-500/30 shadow-2xl backdrop-blur-md cursor-pointer hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-start gap-4 animate-in slide-in-from-bottom-5 fade-in"
+          className="fixed bottom-6 right-6 z-[110] max-w-2xl w-full bg-[#151c27] text-white p-5 rounded-[24px] border border-emerald-500/30 shadow-2xl backdrop-blur-md cursor-pointer hover:scale-[1.02] active:scale-95 transition-all duration-300 flex items-start gap-4 animate-in slide-in-from-bottom-5 fade-in"
         >
           <div className="p-3 bg-emerald-500 rounded-2xl text-white">
             <Bell size={20} className="animate-bounce" />
