@@ -15,7 +15,8 @@ import {
   Circle,
   Map as MapIcon,
   ShieldCheck,
-  Plus
+  Plus,
+  MessageCircle
 } from 'lucide-react';
 
 
@@ -44,6 +45,24 @@ export default function AddStore() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const [useWhatsapp, setUseWhatsapp] = useState(false);
+  const [countryCode, setCountryCode] = useState('+234');
+  const [whatsappNumber, setWhatsappNumber] = useState('');
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+
+  const countryOptions = [
+    { code: '+234', flag: '🇳🇬', name: 'Nigeria' },
+    { code: '+1', flag: '🇺🇸', name: 'US/Canada' },
+    { code: '+44', flag: '🇬🇧', name: 'United Kingdom' },
+    { code: '+254', flag: '🇰🇪', name: 'Kenya' },
+    { code: '+27', flag: '🇿🇦', name: 'South Africa' },
+    { code: '+233', flag: '🇬🇭', name: 'Ghana' },
+    { code: '+971', flag: '🇦🇪', name: 'UAE' },
+    { code: '+91', flag: '🇮🇳', name: 'India' },
+  ];
+
+  const selectedCountry = countryOptions.find(c => c.code === countryCode) || countryOptions[0];
+
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
@@ -56,10 +75,13 @@ export default function AddStore() {
   // Progress logic: checklist items
   const checklist = useMemo(() => [
     { label: 'Store Name & Category', completed: !!(formData.name && formData.category) },
-    { label: 'Contact Information', completed: !!(formData.email && formData.phone) },
+    { 
+      label: 'Contact Information', 
+      completed: !!(formData.email && formData.phone && (!useWhatsapp || whatsappNumber.trim())) 
+    },
     { label: 'Address Verification', completed: !!(formData.address && formData.city_region) },
     { label: 'Branding Assets', completed: !!(logo && coverImage) },
-  ], [formData, logo, coverImage]);
+  ], [formData, logo, coverImage, useWhatsapp, whatsappNumber]);
 
   const completedCount = checklist.filter(item => item.completed).length;
 
@@ -68,8 +90,23 @@ export default function AddStore() {
     setIsLoading(true);
     setError('');
 
+    if (useWhatsapp && !whatsappNumber.trim()) {
+      setError('WhatsApp contact is required when WhatsApp notifications are enabled.');
+      setIsLoading(false);
+      return;
+    }
+
     const submitData = new FormData();
-    Object.keys(formData).forEach(key => submitData.append(key, formData[key]));
+    const finalWhatsapp = useWhatsapp 
+      ? `${countryCode}${whatsappNumber.replace(/\D/g, '').replace(/^0+/, '')}`
+      : '';
+
+    const finalFormData = {
+      ...formData,
+      whatsapp: finalWhatsapp
+    };
+
+    Object.keys(finalFormData).forEach(key => submitData.append(key, finalFormData[key]));
     if (logo) submitData.append('logo', logo);
     if (coverImage) submitData.append('cover_image', coverImage);
 
@@ -146,63 +183,152 @@ export default function AddStore() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <div className="space-y-2">
-                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Store Name *</label>
+                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-500 ml-1">Store Name *</label>
                   <input
                     name="name"
                     required
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="e.g. Qr Market Oasis"
-                    className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300"
+                    className="w-full px-6 py-4 bg-white border border-zinc-200/80 hover:border-zinc-300 focus:border-emerald-600 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-400 shadow-sm shadow-zinc-100/50"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Category</label>
+                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-500 ml-1">Category</label>
                   <select
                     name="category"
                     value={formData.category}
                     onChange={handleChange}
-                    className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27]"
+                    className="w-full px-6 py-4 bg-white border border-zinc-200/80 hover:border-zinc-300 focus:border-emerald-600 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-[#151c27] cursor-pointer shadow-sm shadow-zinc-100/50"
                   >
                     <option value="">Select Category</option>
                     {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Business Email</label>
+                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-500 ml-1">Business Email</label>
                   <div className="relative">
-                    <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-300" size={18} />
+                    <Mail className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                     <input
                       name="email"
                       value={formData.email}
                       onChange={handleChange}
                       placeholder="hello@Qr Market.com"
-                      className="w-full pl-14 pr-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300"
+                      className="w-full pl-14 pr-6 py-4 bg-white border border-zinc-200/80 hover:border-zinc-300 focus:border-emerald-600 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-400 shadow-sm shadow-zinc-100/50"
                     />
                   </div>
                 </div>
                 <div className="space-y-2">
-                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Phone Number</label>
+                  <label className="text-[11px] font-black uppercase tracking-widest text-zinc-500 ml-1">Phone Number</label>
                   <div className="relative">
-                    <Phone className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-300" size={18} />
+                    <Phone className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
                     <input
                       name="phone"
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="+234"
-                      className="w-full pl-14 pr-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300"
+                      className="w-full pl-14 pr-6 py-4 bg-white border border-zinc-200/80 hover:border-zinc-300 focus:border-emerald-600 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-400 shadow-sm shadow-zinc-100/50"
                     />
                   </div>
                 </div>
               </div>
+
+              {/* WhatsApp Toggle & Contact Details */}
+              <div className="pt-6 border-t border-zinc-100 space-y-6">
+                <div className="flex items-center justify-between bg-zinc-50 p-6 rounded-[24px] border border-zinc-100">
+                  <div className="space-y-1">
+                    <h4 className="text-sm font-black text-[#151c27] uppercase tracking-wide flex items-center gap-2">
+                      <MessageCircle className="text-emerald-600" size={18} />
+                      WhatsApp Order Notifications
+                    </h4>
+                    <p className="text-xs text-zinc-500 font-medium">Link your WhatsApp contact for receiving instant order notifications</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setUseWhatsapp(!useWhatsapp)}
+                    className={`w-14 h-8 flex items-center rounded-full p-1 transition-all duration-300 ${
+                      useWhatsapp ? 'bg-[#006747]' : 'bg-zinc-200'
+                    }`}
+                  >
+                    <div
+                      className={`bg-white w-6 h-6 rounded-full shadow-md transform transition-transform duration-300 ${
+                        useWhatsapp ? 'translate-x-6' : 'translate-x-0'
+                      }`}
+                    />
+                  </button>
+                </div>
+
+                {useWhatsapp && (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-in slide-in-from-top-2 duration-300 relative">
+                    {/* Custom Country Code Dropdown */}
+                    <div className="space-y-2 relative">
+                      <label className="text-[11px] font-black uppercase tracking-widest text-zinc-500 ml-1">Country Code</label>
+                      <button
+                        type="button"
+                        onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+                        className="w-full px-6 py-4 bg-white border border-zinc-200/80 hover:border-zinc-300 focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] flex items-center justify-between text-left shadow-sm shadow-zinc-100/50"
+                      >
+                        <span className="flex items-center gap-2">
+                          <span className="text-lg">{selectedCountry.flag}</span>
+                          <span>{selectedCountry.code}</span>
+                        </span>
+                        <span className="text-zinc-400 text-[10px]">▼</span>
+                      </button>
+
+                      {isDropdownOpen && (
+                        <>
+                          <div 
+                            className="fixed inset-0 z-10" 
+                            onClick={() => setIsDropdownOpen(false)}
+                          />
+                          <div className="absolute left-0 right-0 mt-2 bg-white border border-zinc-150 rounded-2xl shadow-xl z-20 max-h-60 overflow-y-auto animate-in fade-in slide-in-from-top-1 duration-200">
+                            {countryOptions.map((country) => (
+                              <button
+                                key={country.code}
+                                type="button"
+                                onClick={() => {
+                                  setCountryCode(country.code);
+                                  setIsDropdownOpen(false);
+                                }}
+                                className="w-full px-6 py-3 hover:bg-zinc-50 text-left font-bold text-[#151c27] flex items-center gap-3 transition-colors first:rounded-t-2xl last:rounded-b-2xl border-b border-zinc-50 last:border-b-0"
+                              >
+                                <span className="text-lg">{country.flag}</span>
+                                <span className="text-zinc-550 text-xs font-mono w-10">{country.code}</span>
+                                <span className="text-sm font-medium">{country.name}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+                    {/* WhatsApp Number Input */}
+                    <div className="md:col-span-2 space-y-2">
+                      <label className="text-[11px] font-black uppercase tracking-widest text-zinc-500 ml-1">WhatsApp Number *</label>
+                      <div className="relative">
+                        <Phone className="absolute left-6 top-1/2 -translate-y-1/2 text-zinc-400" size={18} />
+                        <input
+                          type="tel"
+                          required={useWhatsapp}
+                          value={whatsappNumber}
+                          onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, ''))}
+                          placeholder="e.g. 8031234567"
+                          className="w-full pl-14 pr-6 py-4 bg-white border border-zinc-200/80 hover:border-zinc-300 focus:border-emerald-600 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-400 shadow-sm shadow-zinc-100/50"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="space-y-2">
-                <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Story & Atmosphere</label>
+                <label className="text-[11px] font-black uppercase tracking-widest text-zinc-500 ml-1">Story & Atmosphere</label>
                 <textarea
                   name="description"
                   value={formData.description}
                   onChange={handleChange}
                   rows="4"
-                  className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300 resize-none shadow-inner"
+                  className="w-full px-6 py-4 bg-white border border-zinc-200/80 hover:border-zinc-300 focus:border-emerald-600 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-400 resize-none shadow-sm shadow-zinc-100/50"
                   placeholder="Tell us about your theme, cuisine and specialities..."
                 />
               </div>
@@ -228,23 +354,23 @@ export default function AddStore() {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">
                 <div className="space-y-8">
                   <div className="space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">Street Address</label>
+                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-500 ml-1">Street Address</label>
                     <input
                       name="address"
                       value={formData.address}
                       onChange={handleChange}
                       placeholder="Search for your location..."
-                      className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300 shadow-inner"
+                      className="w-full px-6 py-4 bg-white border border-zinc-200/80 hover:border-zinc-300 focus:border-emerald-600 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-400 shadow-sm shadow-zinc-100/50"
                     />
                   </div>
                   <div className="space-y-2">
-                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-400 ml-1">City / State</label>
+                    <label className="text-[11px] font-black uppercase tracking-widest text-zinc-500 ml-1">City / State</label>
                     <input
                       name="city_region"
                       value={formData.city_region}
                       onChange={handleChange}
                       placeholder="e.g. Lagos, Nigeria"
-                      className="w-full px-6 py-4 bg-zinc-50 border border-zinc-100 rounded-2xl focus:bg-white focus:ring-4 focus:ring-emerald-500/10 focus:border-emerald-600 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-300"
+                      className="w-full px-6 py-4 bg-white border border-zinc-200/80 hover:border-zinc-300 focus:border-emerald-600 rounded-2xl focus:ring-4 focus:ring-emerald-500/10 outline-none transition-all font-bold text-[#151c27] placeholder:text-zinc-400 shadow-sm shadow-zinc-100/50"
                     />
                   </div>
                 </div>
